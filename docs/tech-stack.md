@@ -51,6 +51,10 @@ Use the current stable version of each tool. Pin exact versions in the lockfile.
 
 Adding any library not listed here needs a one-line reason in the plan.
 
+## Backups
+
+None. The owner skipped QLT-06, so no backup tool or storage is set up. Do not add one without asking.
+
 ## Environment variables
 
 | Name | Used by | Purpose |

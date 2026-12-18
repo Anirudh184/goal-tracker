@@ -89,7 +89,7 @@ These words have one meaning everywhere in this document.
 | Unanswered day | A scheduled day that closed with no answers at all |
 | Daily score | The share of that day’s due questions with a good answer, from 0 to 1 |
 | Good day | A day with a daily score of two-thirds or more |
-| Comeback day | The next scheduled day after one that was not good or has no complete answer |
+| Comeback day | The next scheduled day after one that was not good or closed with no answers at all (an unanswered day). A day that closes partly answered but scores good is good, so the next day is normal |
 
 ## Goals
 
@@ -129,7 +129,7 @@ A goal is planned outside the app, in a chat with Claude, and arrives as JSON. I
 | `title` | Yes |  | 1 to 80 characters after trimming |
 | `why`, `identity`, `obstacle_plan` | No | Empty | Up to 300 characters each |
 | `start_date` | No | Today | A real date, `YYYY-MM-DD`. Past or future |
-| `end_date` | No | 3 calendar months after the start date | After the start date and not before today |
+| `end_date` | No | 3 calendar months after the later of the start date and today | After the start date and not before today. An end date that is given and is before today is an error |
 | `active_days` | No | All seven | At least one of `mon` to `sun`, no repeats |
 | `target` | No | None | `unit` of 1 to 20 characters; `start` and `goal` are numbers that differ |
 | `questions` | Yes |  | 1 to 7 items |
@@ -152,7 +152,7 @@ If every question has `weekdays`, the goal is invalid, because no question can b
 | GOAL-03 | All errors are shown together. Each names the field and says what is wrong in plain words. Nothing is saved until there are none | 1 |
 | GOAL-04 | Unknown fields are ignored and listed as a warning | 1 |
 | GOAL-05 | Before saving, a read-only preview shows every value with defaults filled in and the minimum question marked | 1 |
-| GOAL-06 | If an active goal has the same title, the app asks for confirmation before adding another | 1 |
+| GOAL-06 | If an active goal has the same title, compared after trimming and ignoring case, the app asks for confirmation before adding another | 1 |
 | GOAL-07 | Adding a fifth active goal shows a warning about focus but is allowed | 1 |
 | GOAL-08 | A goal can be archived. It leaves the dashboard and notifications, and its history is kept | 1 |
 | GOAL-09 | Every field can be edited in the app, and a goal can be created from a blank form using the same checks | 2 |
@@ -213,7 +213,8 @@ for each scheduled day, oldest first:
 
   if it is an unanswered day:
     unansweredRun += 1
-    if unansweredRun == 1: continue        # the first one is left out
+    if unansweredRun == 1:                 # the first one is left out of the scores,
+      goodRun = 0; continue                # but it ends a run of good days
     score = 0
   else:
     unansweredRun = 0
@@ -245,7 +246,7 @@ for each scheduled day, oldest first:
 | STA-03 | Comparisons with one-third and two-thirds are exact, so 2 of 3 is a good day. Percentages are rounded only for display | 1 |
 | STA-04 | Any change to an answer recalculates the goal from that date forward | 1 |
 | STA-05 | Days that are not scheduled are ignored. They neither help nor interrupt a run | 1 |
-| STA-06 | “Days in status” counts scheduled days from the one that set the status to the latest scored or closed day, both included. Before the first scored day it shows “New” | 1 |
+| STA-06 | “Days in status” counts scheduled days from the one that set the status to the latest scored or closed day, both included. The starting On track status counts from the first scored or closed day, which shows 1. Before that day it shows “New” | 1 |
 
 ### Test vectors
 
@@ -257,9 +258,10 @@ Each row is one scheduled day. “None” is an unanswered day. The status funct
 | Slump and recovery | 3/4 ×5, 0, 0, 0, 2/3, 3/4, 3/4, 3/4 | On track ×6, Slipping, Off track, Off track, Slipping, Slipping, On track |
 | Unanswered nights | 1 ×5, None, None, None, 2/3, 1 | On track ×7, Slipping, Slipping, On track |
 | Bad start | 0, 0, 0, 2/3, 3/4, 3/4 | On track, Slipping, Off track, Off track, Slipping, Slipping |
+| Unanswered night ends a run | 0, 0, 0, 2/3, None, 2/3 | On track, Slipping, Off track ×4 |
 | Minimum only | 1/4, 2/3, 1/4, 2/3, 1/4, 2/3, 1/4, 2/3 | On track ×2, Slipping ×6 |
 
-These properties held for all 262,144 nine-day patterns of bad, minimum-only, full and unanswered days on a four-question goal, and are required as property tests:
+These properties are required as property tests over all 262,144 nine-day patterns of bad, minimum-only, full and unanswered days on a four-question goal:
 
 - A bad day after two good days never lowers the status.
 - A good day never lowers the status, and a bad day never raises it.
@@ -299,7 +301,7 @@ The home page answers “how am I doing?” in five seconds on a phone.
 | --- | --- | --- |
 | DSH-01 | One row per active goal sits at the top of the page, in the order the goals were added | 1 |
 | DSH-02 | Each row shows the status as colour, icon and word together, and the days in status, such as “On track for 12 days” | 1 |
-| DSH-03 | Each row shows the last 14 calendar days as dots: good, not good, not answered, still open, or not scheduled. The dots differ in shape as well as colour | 1 |
+| DSH-03 | Each row shows the last 14 calendar days as dots: good, not good, not answered, still open, or not scheduled. The dots differ in shape as well as colour. A day that is open and already an answered day shows good or not good. “Still open” means open and not yet an answered day | 1 |
 | DSH-04 | Each row shows time elapsed as “Day 24 of 91”, counted from the goal’s start date with both ends included, and visually separate from status | 1 |
 | DSH-05 | A banner opens the check-in when today is open and not fully answered | 1 |
 | DSH-06 | A slipping or off-track row says the way back: “Two good days in a row move this up.” | 1 |
@@ -320,7 +322,7 @@ The phone gets one message per goal each morning and one reminder at night. Come
 | NTF-03 | Messages are sent within one minute of their due time. If sending was down, a message up to 60 minutes late is still sent and an older one is dropped | 1 |
 | NTF-04 | The phone never shows the same message twice. If sending is interrupted, it is retried and replaces the earlier copy | 1 |
 | NTF-05 | Setup walks through installing the app, allowing notifications, exempting Chrome from battery saving, checking Do Not Disturb, and receiving a test message | 1 |
-| NTF-06 | Settings has a “Send test message” button and warns when no phone is connected or the last message failed | 1 |
+| NTF-06 | Settings has a “Send test message” button and warns when no phone is connected or the last message did not arrive. The warning says “didn’t arrive”, never “failed” | 1 |
 | NTF-07 | Each active goal scheduled today gets its own morning message at the morning time, 7:00 AM by default | 2 |
 | NTF-08 | The message text follows the first matching row in the table below | 2 |
 | NTF-09 | Each case has at least three wordings, and the same wording is never used on two days in a row for a goal | 2 |
@@ -365,7 +367,7 @@ From release 3, Claude can read progress and save goals or actions from a chat, 
 | --- | --- | --- |
 | CLD-01 | Claude cannot answer a check-in, change an answer, or pause, archive or delete a goal. No tool for these exists | 3 |
 | CLD-02 | `create_goal` and `update_goal` use the same checks, errors and timing rules as the app (GOAL-03, GOAL-04, GOAL-10) | 3 |
-| CLD-03 | If an active goal has the same title, `create_goal` returns an error unless the call says a duplicate is intended | 3 |
+| CLD-03 | If an active goal has the same title (compared as in GOAL-06), `create_goal` returns an error unless the call says a duplicate is intended | 3 |
 | CLD-04 | `set_today_action` replaces any earlier action for that day, and refuses more than 10 minutes on a comeback day | 3 |
 | CLD-05 | Access needs a random secret key of at least 32 bytes, created in Settings, shown once and stored only as a hash | 3 |
 | CLD-06 | One key is active at a time. Creating a new one cancels the old one at once, and a key can be cancelled without replacement | 3 |
@@ -411,10 +413,10 @@ An optional number shows what the work has produced, such as “2 of 6 books”.
 | QLT-03 | Every page and request that reads or changes data needs a signed-in session, apart from the password page and the health check. From release 3, the Claude connection uses its own key instead | 1 |
 | QLT-04 | The dashboard and check-in show their main content within 2.5 seconds in a Lighthouse mobile test with default settings | 1 |
 | QLT-05 | Buttons are at least 44 by 44 pixels, text meets WCAG AA contrast, and status, dots and buttons have text for screen readers | 1 |
-| QLT-06 | The database is backed up daily, kept for 14 days outside the database service, and one restore is tested before real use | 1 |
+| QLT-06 | Skipped by the owner: no backup is built. Not part of any release | Skipped |
 | QLT-07 | Imported text is shown as plain text, never run as code or HTML. Input over 100 KB is refused | 1 |
 | QLT-08 | The check-in works fully when notifications are off or failing | 1 |
-| QLT-09 | A health check reports a problem if the message sender has been silent for 10 minutes or the last three messages failed. An outside uptime service watches it and emails the owner | 5 |
+| QLT-09 | A health check reports a problem if the message sender has been silent for 10 minutes or the last three messages did not arrive. An outside uptime service watches it and emails the owner | 5 |
 | QLT-10 | Answers tapped without a connection are kept on the phone and sent later. An answer tapped before its day closed counts even if it arrives up to 48 hours later, and the latest tap wins | 5 |
 | QLT-11 | Logs never contain the password, answers, notes, goal text, keys or notification addresses | 1 |
 | QLT-12 | The password is stored only as a bcrypt hash and is set or changed directly in the database. A change works at once, without a restart, and signs out every phone and browser | 1 |
@@ -458,6 +460,7 @@ in Terms. Out of scope: anything marked Release 2 to 5.
 
 - [ ] Given JSON without dates, when it is added on 18 December 2026, then the end date is 18 March 2027 and the row shows “Day 1 of 91”.
 - [ ] Given JSON with no title and a wrong date, when it is pasted, then both errors are shown and nothing is saved.
+- [ ] Given JSON with a start date of 1 September 2026 and no end date, when it is added on 18 December 2026, then the end date is 18 March 2027.
 - [ ] Given a goal that started on 1 December, when it is added on 18 December at 3 PM, then the first scored day is 18 December and the row shows day 18.
 - [ ] Given a goal added at 11:30 PM, then its first scheduled day is the next day.
 - [ ] Given a reminder for 20 December opened at 12:20 AM on the 21st, then the answers are saved to 20 December.
@@ -668,6 +671,7 @@ Everything is settled except one gate. Rows marked “Default” were filled in 
 | Middle status name | Slipping | Default, release 1 |
 | Strictness | Two-thirds, over the last five scores | Default, release 1 |
 | Late answers | Until the next evening time | Default, release 1 |
+| Backups | None. QLT-06 is skipped | Owner |
 | Claude sign-in | Secret key, or OAuth if the key option is missing | Gate before release 3 |
 
 ## Sources
