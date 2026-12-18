@@ -29,6 +29,7 @@ How to run and check release 1 once it is built. Nothing here runs today, becaus
 | `pnpm test` | All unit, property and database tests, including every status test vector |
 | `pnpm typecheck` | Strict TypeScript in every package |
 | `pnpm lint` | Lint rules, including no raw HTML rendering |
+| `pnpm --filter @goal-tracker/web exec playwright test` | Page specs at phone size. Run with `ALLOW_TEST_CLOCK=true`, which the Playwright config sets for its own web server. Each scenario sets its moment with the `x-test-now` header |
 | `pnpm db:migrate` | Migrations apply to an empty database |
 
 ## Walkthrough

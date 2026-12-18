@@ -98,6 +98,12 @@ Current stable versions on 2026-12-18, from the npm registry. The lockfile pins 
 - **Decision**: Vitest in every package. Test-first order: `core` (status vectors, properties, dates), then `goal-format`, then `db` against a local Docker Postgres, then `notifications`, then Playwright for the pages. The five test vectors and five properties in "Status rules" are automated in `packages/core`, with the property tests over all 262,144 nine-day patterns using `fast-check` (the patterns can also be enumerated directly, since the space is finite; `fast-check` drives the shrinking and reports).
 - **Rationale**: Constitution X and the project rules.
 
+### 16. Clock seam for tests
+- **Decision**: `packages/db/src/clock.ts` exports `now(override?)`. It returns the real time, and returns the override instant only when `ALLOW_TEST_CLOCK` is `true`. The web app passes the `x-test-now` request header to it, so each Playwright scenario sets its own moment. The worker pass is `runPass(now)`, so its tests pass any moment directly and the worker never reads an override.
+- **Rationale**: `packages/core` already takes "now" as an argument (Constitution III), but the web server's own code would read the real clock, and Playwright's clock only affects the browser. Without this, the dated acceptance scenarios (18 December 2026, 12:20 AM on the 21st, 11:30 PM, a phone last used 89 days ago) cannot run against the web app.
+- **Safety**: the variable is added to `docs/tech-stack.md` and is never set on Railway. A test shows the override is ignored when it is off, and the staging task checks it is unset.
+- **Alternatives**: a test-only route to set the time (one more unauthenticated-looking route to guard); faking the system time in the server process (affects every library).
+
 ## Approved additions
 
 These libraries are not in `docs/tech-stack.md`. The owner approved all three on 2026-12-18, with `pg` as the driver. Each has a one-line reason.

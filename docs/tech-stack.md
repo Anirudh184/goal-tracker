@@ -65,6 +65,7 @@ None. The owner skipped QLT-06, so no backup tool or storage is set up. Do not a
 | `VAPID_PRIVATE_KEY` | worker, and web for the test message | Signs notifications |
 | `VAPID_SUBJECT` | worker, and web for the test message | Contact address required by Web Push |
 | `APP_URL` | worker | Builds the links inside notifications |
+| `ALLOW_TEST_CLOCK` | web, in test runs only | Lets tests set the current moment with a request header. Never set on Railway |
 
 Keep real values out of the repository. Commit a `.env.example` with names only.
 

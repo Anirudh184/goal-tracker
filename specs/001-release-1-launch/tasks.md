@@ -24,13 +24,13 @@ description: "Task list for release 1 – Launch"
 **Purpose**: A workspace where `pnpm dev`, `test`, `lint`, `typecheck` and `db:migrate` can run (docs/tech-stack.md, Local development)
 
 - [ ] T001 Install pnpm with `corepack enable`, then set `packageManager` in `package.json` to the installed version in place of the `pnpm@10.0.0` placeholder [TEC-01]
-- [ ] T002 Check that TypeScript 7.1.2 runs with Next.js 16.5.3, Vitest 5.1.2 and typescript-eslint. If any does not, pin the latest TypeScript 6.x. Record the result under "Versions" in `specs/001-release-1-launch/research.md` [TEC-01]
-- [ ] T003 Add dependencies to each `package.json` and run `pnpm install` so `pnpm-lock.yaml` pins exact versions [TEC-01]. `packages/core`: `luxon`, `fast-check`. `packages/goal-format`: `zod`. `packages/db`: `drizzle-orm`, `pg`, `drizzle-kit`. `packages/notifications`: `web-push`. `apps/web`: `next`, `react`, `react-dom`, `bcryptjs`, `tailwindcss`, `@tailwindcss/postcss`, `@playwright/test`. Root dev: `typescript`, `vitest`, `eslint`, `typescript-eslint`, `@next/eslint-plugin-next`, `@types/node`, `@types/react`, `@types/react-dom`, `@types/luxon`, `@types/web-push`. Then run `pnpm exec playwright install chromium` for the browser tests (a browser download, not a library). Nothing else
+- [ ] T002 Add dependencies to each `package.json` and run `pnpm install` so `pnpm-lock.yaml` pins exact versions [TEC-01]. `packages/core`: `luxon`, `fast-check`. `packages/goal-format`: `zod`. `packages/db`: `drizzle-orm`, `pg`, `drizzle-kit`. `packages/notifications`: `web-push`. `apps/web`: `next`, `react`, `react-dom`, `bcryptjs`, `tailwindcss`, `@tailwindcss/postcss`, `@playwright/test`. Root dev: `typescript`, `vitest`, `eslint`, `typescript-eslint`, `@next/eslint-plugin-next`, `@types/node`, `@types/react`, `@types/react-dom`, `@types/luxon`, `@types/web-push`. Then run `pnpm exec playwright install chromium` for the browser tests (a browser download, not a library). Nothing else
+- [ ] T003 Check that TypeScript 7.1.2 runs with Next.js 16.5.3, Vitest 5.1.2 and typescript-eslint. If any does not, pin the latest TypeScript 6.x, reinstall and re-run T004 to T009. Record the result under "Versions" in `specs/001-release-1-launch/research.md` [TEC-01]
 - [ ] T004 [P] Set up `tsc` builds: remove `noEmit` from `tsconfig.base.json`, make each `packages/*/tsconfig.json` a composite project that emits to `dist`, point each package's `exports` at `dist`, and add a root `build` script that runs `tsc -b` (research.md, Decision 1) [TEC-01]
 - [ ] T005 [P] Add `vitest.config.ts` and a `test` script to every package, so root `pnpm test` runs them all [Constitution X]
 - [ ] T006 [P] Create `eslint.config.js` with `typescript-eslint` and the Next plugin, a rule that forbids `dangerouslySetInnerHTML`, and `lint` and `typecheck` scripts in each package [QLT-07]
-- [ ] T007 [P] Create `docker-compose.yml` for a local Postgres (version 15 or later) separate from Railway, and check `.env.example` lists `DATABASE_URL`, `SESSION_SECRET`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `APP_URL` with no values [TEC-02]
-- [ ] T008 [P] Create the Next.js App Router skeleton in `apps/web`: `next.config.ts`, `postcss.config.mjs`, `app/layout.tsx`, `app/globals.css` with Tailwind, and `dev`, `build`, `start` scripts. Confirm the request-gate file in Next.js 16.5.3 is `proxy.ts` (renamed from `middleware.ts`). Add `apps/web/playwright.config.ts` with a phone-size project [TEC-01]
+- [ ] T007 [P] Create `docker-compose.yml` for a local Postgres (version 15 or later) separate from Railway, and check `.env.example` lists `DATABASE_URL`, `SESSION_SECRET`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `APP_URL`, `ALLOW_TEST_CLOCK` with no values [TEC-02]
+- [ ] T008 [P] Create the Next.js App Router skeleton in `apps/web`: `next.config.ts`, `postcss.config.mjs`, `app/layout.tsx`, `app/globals.css` with Tailwind, and `dev`, `build`, `start` scripts. Confirm the request-gate file in Next.js 16.5.3 is `proxy.ts` (renamed from `middleware.ts`). Add `apps/web/playwright.config.ts` with a phone-size project whose web server sets `ALLOW_TEST_CLOCK=true` [TEC-01]
 - [ ] T009 [P] Create the worker skeleton in `apps/worker/src/index.ts`: starts, logs one line, exits cleanly on SIGTERM. Add `build` and `start` scripts [TEC-01, TEC-05]
 
 ---
@@ -57,15 +57,16 @@ description: "Task list for release 1 – Launch"
 - [ ] T018 Define the 10 release 1 tables in `packages/db/src/schema.ts` exactly as in `data-model.md`, with Drizzle [TEC-02]
 - [ ] T019 Generate the first migration into `packages/db/migrations`: `CREATE EXTENSION IF NOT EXISTS pgcrypto`, all tables, a unique index on `notifications (user_id, goal_id, kind, date)` with nulls treated as equal, and one `users` row with an empty password hash and `Asia/Kolkata`. Add `packages/db/src/migrate.ts` and the `db:migrate` script. Migrations are additive only [TEC-02, TEC-11, QLT-14]
 - [ ] T020 [P] Create the database test harness: `packages/db/vitest.config.ts`, a global setup that migrates a fresh database in Docker, and `packages/db/src/migrate.test.ts` (an empty database migrates, exactly one `users` row, empty hash, the combined-reminder uniqueness holds) [TEC-11]
-- [ ] T021 [P] Write `packages/db/src/closing.test.ts`: a day closed partly answered scores with the remaining due questions as not good (2 of 4 gives 2/4); a day closed with no answers is `not_answered`; the first unanswered day is left out; running `closeDueDays` twice gives identical rows; `rebuildGoal` after deleting every `goal_days` row gives identical rows; changing an answer recalculates from that date forward [CHK-07, CHK-08, STA-04, TEC-09]
-- [ ] T022 Implement `closeDueDays(now)` and `rebuildGoal(goalId)` in `packages/db/src/closing.ts`, calling `packages/core`, in one transaction with a per-goal advisory lock, until T021 passes [TEC-09, STA-04, CHK-07, CHK-08, Constitution IV]
+- [ ] T021 [P] Write `packages/db/src/closing.test.ts`: a day closed partly answered scores with the remaining due questions as not good (2 of 4 gives 2/4); a day closed with no answers is `not_answered`; the first unanswered day is left out; running `closeDueDays` twice gives identical rows; `rebuildGoal` after deleting every `goal_days` row gives identical rows; changing an answer recalculates from that date forward; every open scheduled day has an `open` row, including today for a goal with no taps, and a goal saved today has its rows at once [CHK-07, CHK-08, STA-04, TEC-09]
+- [ ] T022 Implement `closeDueDays(now)` and `rebuildGoal(goalId)` in `packages/db/src/closing.ts`, calling `packages/core`, in one transaction with a per-goal advisory lock. `rebuildGoal` writes a row for every scheduled day up to today: `open` when the day is open and not yet an answered day, otherwise `scored` or `not_answered`. Until T021 passes [TEC-09, STA-04, CHK-07, CHK-08, Constitution IV]
 
 ### Shared web foundations
 
 - [ ] T023 [P] Create `apps/web/src/logger.ts`, a logger that writes only an allowlist of fields (route, status, duration, error code), with `apps/web/src/logger.test.ts` showing bodies, cookies and goal text never appear [QLT-11]
 - [ ] T024 [P] Define design tokens (status colours with icon and word, large tap targets of at least 44 by 44 pixels, WCAG AA text and background pairs in a checked table) in `apps/web/app/globals.css` and `apps/web/src/ui/tokens.ts`, and a mobile-first base layout in `apps/web/app/layout.tsx`. Create `apps/web/src/copy.ts`, the one file that holds every user-facing string, so wording can be checked [QLT-05, Constitution VII]
-- [ ] T025 [P] Write `apps/web/tests/kind-words.test.ts`, which reads every string value in `apps/web/src/copy.ts` and `packages/notifications/src/wording.ts` (test files excluded) and fails if any contains the words streak, broken, failed, lost or missed [Constitution VII, NTF-06]
-- [ ] T026 Confirm `pnpm dev`, `pnpm test`, `pnpm lint`, `pnpm typecheck` and `pnpm db:migrate` all run from the repository root [TEC-01]
+- [ ] T025 [P] Write `apps/web/tests/kind-words.test.ts`, which reads every string value in `apps/web/src/copy.ts`, `packages/notifications/src/wording.ts` and `packages/goal-format/src/messages.ts` (test files excluded) and fails if any contains the words streak, broken, failed, lost or missed [Constitution VII, NTF-06]
+- [ ] T026 [P] Write `packages/db/src/clock.test.ts` first, then implement `packages/db/src/clock.ts` exporting `now(override?: string)`. It returns the real time. It returns the given instant only when the environment variable `ALLOW_TEST_CLOCK` is `true`, and ignores the override in every other case. Cover: no override, override with the variable on, override with the variable off or unset (ignored) [Constitution III, STA-01]
+- [ ] T027 Confirm `pnpm dev`, `pnpm test`, `pnpm lint`, `pnpm typecheck` and `pnpm db:migrate` all run from the repository root [TEC-01]
 
 **Checkpoint**: Status, dates and closing pass their tests. The database migrates from empty.
 
@@ -79,22 +80,22 @@ description: "Task list for release 1 – Launch"
 
 ### Tests first
 
-- [ ] T027 [P] [US1] Write `apps/web/src/auth/session.test.ts`: cookie is signed and expires 90 days after last use and is re-issued on use; the fingerprint stops matching when the stored hash changes; a tampered cookie is rejected [QLT-02, QLT-12]
-- [ ] T028 [P] [US1] Write `apps/web/src/auth/rateLimit.test.ts`: five wrong passwords in 15 minutes from one address, the sixth is refused for 15 minutes even if right, other addresses are unaffected, and a valid session is never checked against it [QLT-13]
-- [ ] T029 [P] [US1] Write `apps/web/tests/auth.spec.ts` (Playwright, phone size) for the five US1 scenarios in spec.md: no session shows the password page and returns no data; changing the hash with the SQL command signs out and refuses the old password; the sixth wrong try is refused while a signed-in phone still works; a new database shows "No password set" with no way to set one; a phone last used 89 days ago needs no password [QLT-03, QLT-12, QLT-13, QLT-14, QLT-02]
+- [ ] T028 [P] [US1] Write `apps/web/src/auth/session.test.ts`: cookie is signed and expires 90 days after last use and is re-issued on use; the fingerprint stops matching when the stored hash changes; a tampered cookie is rejected [QLT-02, QLT-12]
+- [ ] T029 [P] [US1] Write `apps/web/src/auth/rateLimit.test.ts`: five wrong passwords in 15 minutes from one address, the sixth is refused for 15 minutes even if right, other addresses are unaffected, and a valid session is never checked against it [QLT-13]
+- [ ] T030 [P] [US1] Write `apps/web/tests/auth.spec.ts` (Playwright, phone size) for the five US1 scenarios in spec.md: no session shows the password page and returns no data; changing the hash with the SQL command signs out and refuses the old password; the sixth wrong try is refused while a signed-in phone still works; a new database shows "No password set" with no way to set one; a phone last used 89 days ago needs no password; each scenario sets its moment with an `x-test-now` request header read through `now()` [QLT-03, QLT-12, QLT-13, QLT-14, QLT-02]
 
 ### Implementation
 
-- [ ] T030 [US1] Write `packages/db/src/users.test.ts` first, then implement `packages/db/src/users.ts` with `getOwner()` returning the password hash, time zone and evening time. The web app and the worker read the `users` row only through it. Cover an empty hash and a changed hash [TEC-02, QLT-12, QLT-14]
-- [ ] T031 [US1] Implement the signed cookie in `apps/web/src/auth/session.ts` with Node `crypto` HMAC from `SESSION_SECRET`, a keyed fingerprint of the stored hash, HTTP-only, Secure, SameSite=Lax [QLT-02, QLT-12]
-- [ ] T032 [US1] Implement `apps/web/src/auth/password.ts`: read the owner through `getOwner()` from `packages/db` and compare with `bcryptjs` (accepts hashes written by `crypt(..., gen_salt('bf', 12))`); report "no password set" when the hash is empty [QLT-01, QLT-12, QLT-14]
-- [ ] T033 [US1] Implement `apps/web/src/auth/rateLimit.ts`: in-memory counter keyed by the client address from the forwarded header, helper `clientAddress(request)` [QLT-13]
-- [ ] T034 [US1] Implement `requireSession()` in `apps/web/src/auth/guard.ts` (signature, expiry, then the fingerprint from `getOwner()`) and `apps/web/proxy.ts` (exports `proxy`; cheap check of signature and expiry, redirects to `/login`; its matcher excludes `/login`, `/api/session`, `/api/health`, `_next/static`, `_next/image`, `sw.js`, `manifest.webmanifest` and icons, which carry no data; it is never the only gate) [QLT-03]
-- [ ] T035 [US1] Implement `POST` and `DELETE` in `apps/web/app/api/session/route.ts` per `contracts/http-endpoints.md`: 200 sets the cookie, 401 for a wrong password, 429 with `retryAfterSeconds`, 204 on sign out [QLT-01, QLT-02, QLT-13]
-- [ ] T036 [US1] Create `apps/web/app/login/page.tsx`: one password field, no user name, no sign-up, "forgot password" or change-password screen; when no password is set, only "No password set" is shown and nothing else [QLT-01, QLT-14]
-- [ ] T037 [P] [US1] Create `apps/web/app/api/health/route.ts` returning `{ "ok": true }` when the database answers, with no session [QLT-03]
-- [ ] T038 [P] [US1] Create `apps/web/app/(signed-in)/settings/page.tsx` with a "Sign out" button that calls `DELETE /api/session` [QLT-02]
-- [ ] T039 [US1] Write `apps/web/tests/guard.spec.ts`: enumerate every page and route file under `apps/web/app` and assert each returns no data without a session, except `/login` and `/api/health` [QLT-03]
+- [ ] T031 [US1] Write `packages/db/src/users.test.ts` first, then implement `packages/db/src/users.ts` with `getOwner()` returning the password hash, time zone and evening time. The web app and the worker read the `users` row only through it. Cover an empty hash and a changed hash [TEC-02, QLT-12, QLT-14]
+- [ ] T032 [US1] Implement the signed cookie in `apps/web/src/auth/session.ts` with Node `crypto` HMAC from `SESSION_SECRET`, a keyed fingerprint of the stored hash, HTTP-only, Secure, SameSite=Lax [QLT-02, QLT-12]
+- [ ] T033 [US1] Implement `apps/web/src/auth/password.ts`: read the owner through `getOwner()` from `packages/db` and compare with `bcryptjs` (accepts hashes written by `crypt(..., gen_salt('bf', 12))`); report "no password set" when the hash is empty [QLT-01, QLT-12, QLT-14]
+- [ ] T034 [US1] Implement `apps/web/src/auth/rateLimit.ts`: in-memory counter keyed by the client address from the forwarded header, helper `clientAddress(request)` [QLT-13]
+- [ ] T035 [US1] Implement `requireSession()` in `apps/web/src/auth/guard.ts` (signature, expiry, then the fingerprint from `getOwner()`) and `apps/web/proxy.ts` (exports `proxy`; cheap check of signature and expiry, redirects to `/login`; its matcher excludes `/login`, `/api/session`, `/api/health`, `_next/static`, `_next/image`, `sw.js`, `manifest.webmanifest` and icons, which carry no data; it is never the only gate) [QLT-03]
+- [ ] T036 [US1] Implement `POST` and `DELETE` in `apps/web/app/api/session/route.ts` per `contracts/http-endpoints.md`: 200 sets the cookie, 401 for a wrong password, 429 with `retryAfterSeconds`, 204 on sign out [QLT-01, QLT-02, QLT-13]
+- [ ] T037 [US1] Create `apps/web/app/login/page.tsx`: one password field, no user name, no sign-up, "forgot password" or change-password screen; when no password is set, only "No password set" is shown and nothing else [QLT-01, QLT-14]
+- [ ] T038 [P] [US1] Create `apps/web/app/api/health/route.ts` returning `{ "ok": true }` when the database answers, with no session [QLT-03]
+- [ ] T039 [P] [US1] Create `apps/web/app/(signed-in)/settings/page.tsx` with a "Sign out" button that calls `DELETE /api/session` [QLT-02]
+- [ ] T040 [US1] Write `apps/web/tests/guard.spec.ts`: enumerate every page and route file under `apps/web/app` and assert each returns no data without a session, except `/login`, `/api/health`, `POST /api/session` (it returns no data without the right password) and the static files the proxy skips (`sw.js`, `manifest.webmanifest`, icons) [QLT-03]
 
 **Checkpoint**: The app is private. This alone is a deployable MVP shell.
 
@@ -108,26 +109,26 @@ description: "Task list for release 1 – Launch"
 
 ### Tests first (goal import)
 
-- [ ] T040 [P] [US2] Write `packages/goal-format/src/extract.test.ts`: JSON alone; inside a Markdown code block; with chat text before and after; zero objects is an error; two objects is an error; input over 100 KB is refused before parsing; markup in text stays plain text [GOAL-02, QLT-07]
-- [ ] T041 [P] [US2] Write `packages/goal-format/src/parse.test.ts`: every row of the field table in "Goal format" (required fields, lengths, defaults, `questions` 1 to 7, `weekdays` within `active_days`, one `minimum` and not on a question with `weekdays`, all questions with `weekdays` is invalid, `target` start differs from goal, 30 actions, minutes 10/30/60); no title plus a wrong date gives both errors together naming each field; unknown fields become warnings; the minimum question is marked in the result; start date in the past with no end date defaults from today; an end date given and before today is an error [GOAL-03, GOAL-04, GOAL-05]
-- [ ] T042 [P] [US2] Write `packages/goal-format/src/schema.test.ts`: the generated JSON Schema accepts the example goal from `docs/requirements.md` and rejects a goal with no `questions` [TEC-04]
-- [ ] T043 [P] [US2] Write `packages/db/src/goals.test.ts`: saving stores the goal, questions, actions and raw JSON with its source; `tracking_start` is the next day when added after the evening time; `sort_order` follows the order added; duplicate title found after trimming and ignoring case among active goals only; fifth active goal reported; archive sets `archived` once and refuses a second time and any move back [GOAL-01, GOAL-06, GOAL-07, GOAL-08]
+- [ ] T041 [P] [US2] Write `packages/goal-format/src/extract.test.ts`: JSON alone; inside a Markdown code block; with chat text before and after; zero objects is an error; two objects is an error; input over 100 KB is refused before parsing; markup in text stays plain text [GOAL-02, QLT-07]
+- [ ] T042 [P] [US2] Write `packages/goal-format/src/parse.test.ts`: every row of the field table in "Goal format" (required fields, lengths, defaults, `questions` 1 to 7, `weekdays` within `active_days`, one `minimum` and not on a question with `weekdays`, all questions with `weekdays` is invalid, `target` start differs from goal, 30 actions, minutes 10/30/60); no title plus a wrong date gives both errors together naming each field; unknown fields become warnings; the minimum question is marked in the result; start date in the past with no end date defaults from today; an end date given and before today is an error [GOAL-03, GOAL-04, GOAL-05]
+- [ ] T043 [P] [US2] Write `packages/goal-format/src/schema.test.ts`: the generated JSON Schema accepts the example goal from `docs/requirements.md` and rejects a goal with no `questions` [TEC-04]
+- [ ] T044 [P] [US2] Write `packages/db/src/goals.test.ts`: saving stores the goal, questions, actions and raw JSON with its source; `tracking_start` is the next day when added after the evening time; `sort_order` follows the order added; duplicate title found after trimming and ignoring case among active goals only; fifth active goal reported; archive sets `archived` once and refuses a second time and any move back; saving a goal creates its `goal_days` rows [GOAL-01, GOAL-06, GOAL-07, GOAL-08]
 
 ### Implementation
 
-- [ ] T044 [US2] Implement `extractGoalJson` in `packages/goal-format/src/extract.ts` (balanced-brace scan that respects strings) until T040 passes [GOAL-02, QLT-07]
-- [ ] T045 [US2] Define the goal shape in Zod 4 in `packages/goal-format/src/schema.ts` with lengths and enums from "Goal format" [TEC-04]
-- [ ] T046 [US2] Implement `parseGoal` in `packages/goal-format/src/parse.ts`: Zod shape checks plus the rule checks, all errors collected with a field path and a plain-word message, defaults filled in, minimum marked, warnings for unknown fields, until T041 passes [GOAL-03, GOAL-04, GOAL-05]
-- [ ] T047 [US2] Add `packages/goal-format/scripts/emit-schema.ts` that writes `packages/goal-format/goal.schema.json` with `z.toJSONSchema`, wire it as a build step, and commit the output, until T042 passes [TEC-04]
-- [ ] T048 [US2] Implement goal queries in `packages/db/src/goals.ts`: `saveGoal`, `findDuplicateTitle`, `countActiveGoals`, `archiveGoal`, `listActiveGoals`, until T043 passes [GOAL-01, GOAL-06, GOAL-07, GOAL-08]
-- [ ] T049 [US2] Implement `POST /api/goals/preview` in `apps/web/app/api/goals/preview/route.ts` per the contract: size check, extract, parse, duplicate and active count, nothing saved [GOAL-03, GOAL-05, GOAL-06, GOAL-07]
-- [ ] T050 [US2] Implement `POST /api/goals` in `apps/web/app/api/goals/route.ts`: same checks, 422 with errors, 409 with `duplicateOf` unless `confirmDuplicate`, 201 on save with `source` stored [GOAL-01, GOAL-03, GOAL-06]
-- [ ] T051 [US2] Implement `POST /api/goals/[id]/archive` in `apps/web/app/api/goals/[id]/archive/route.ts`: requires `confirm: true`, 204, 409 if already archived [GOAL-08]
-- [ ] T052 [US2] Create `apps/web/app/(signed-in)/goals/new/page.tsx`: paste box and `.json` file chooser, all errors in one list, the read-only preview with defaults and the minimum question marked, the duplicate confirmation, the fifth-goal focus warning, then Save. All imported text rendered as plain text [GOAL-01, GOAL-02, GOAL-03, GOAL-04, GOAL-05, GOAL-06, GOAL-07, QLT-07]
-- [ ] T053 [US2] Create `apps/web/app/(signed-in)/goals/[id]/page.tsx` with an Archive button that asks for confirmation naming the goal, and no restore control [GOAL-08]
-- [ ] T054 [US2] Write `apps/web/tests/goals.spec.ts` (Playwright) for the US2 scenarios in spec.md (errors listed together and nothing saved, code block with chat text accepted, unknown field warning, duplicate confirmation ignoring case, fifth-goal warning, archive with confirmation and no restore) [GOAL-01, GOAL-02, GOAL-03, GOAL-04, GOAL-06, GOAL-07, GOAL-08]
+- [ ] T045 [US2] Implement `extractGoalJson` in `packages/goal-format/src/extract.ts` (balanced-brace scan that respects strings) until T041 passes [GOAL-02, QLT-07]
+- [ ] T046 [US2] Define the goal shape in Zod 4 in `packages/goal-format/src/schema.ts` with lengths and enums from "Goal format" [TEC-04]
+- [ ] T047 [US2] Implement `parseGoal` in `packages/goal-format/src/parse.ts`: Zod shape checks plus the rule checks, all errors collected with a field path and a plain-word message, all message text in `packages/goal-format/src/messages.ts`, defaults filled in, minimum marked, warnings for unknown fields, until T042 passes [GOAL-03, GOAL-04, GOAL-05]
+- [ ] T048 [US2] Add `packages/goal-format/scripts/emit-schema.ts` that writes `packages/goal-format/goal.schema.json` with `z.toJSONSchema`, wire it as a build step, and commit the output, until T043 passes [TEC-04]
+- [ ] T049 [US2] Implement goal queries in `packages/db/src/goals.ts`: `saveGoal`, `findDuplicateTitle`, `countActiveGoals`, `archiveGoal`, `listActiveGoals`, with `saveGoal` calling `rebuildGoal` for the new goal in the same transaction, until T044 passes [GOAL-01, GOAL-06, GOAL-07, GOAL-08]
+- [ ] T050 [US2] Implement `POST /api/goals/preview` in `apps/web/app/api/goals/preview/route.ts` per the contract: size check, extract, parse, duplicate and active count, nothing saved; reads the time only through `now()` from `packages/db` [GOAL-03, GOAL-05, GOAL-06, GOAL-07]
+- [ ] T051 [US2] Implement `POST /api/goals` in `apps/web/app/api/goals/route.ts`: same checks, 422 with errors, 409 with `duplicateOf` unless `confirmDuplicate`, 201 on save with `source` stored; reads the time only through `now()` from `packages/db` [GOAL-01, GOAL-03, GOAL-06]
+- [ ] T052 [US2] Implement `POST /api/goals/[id]/archive` in `apps/web/app/api/goals/[id]/archive/route.ts`: requires `confirm: true`, 204, 409 if already archived [GOAL-08]
+- [ ] T053 [US2] Create `apps/web/app/(signed-in)/goals/new/page.tsx`: paste box and `.json` file chooser, all errors in one list, the read-only preview with defaults and the minimum question marked, the duplicate confirmation, the fifth-goal focus warning, then Save. All imported text rendered as plain text [GOAL-01, GOAL-02, GOAL-03, GOAL-04, GOAL-05, GOAL-06, GOAL-07, QLT-07]
+- [ ] T054 [US2] Create `apps/web/app/(signed-in)/goals/[id]/page.tsx` with an Archive button that asks for confirmation naming the goal, and no restore control [GOAL-08]
+- [ ] T055 [US2] Write `apps/web/tests/goals.spec.ts` (Playwright) for the US2 scenarios in spec.md (errors listed together and nothing saved, code block with chat text accepted, unknown field warning, duplicate confirmation ignoring case, fifth-goal warning, archive with confirmation and no restore) [GOAL-01, GOAL-02, GOAL-03, GOAL-04, GOAL-06, GOAL-07, GOAL-08]
 
-**Checkpoint**: Goals can be added and archived. Guard test T039 still passes.
+**Checkpoint**: Goals can be added and archived. Guard test T040 still passes.
 
 ---
 
@@ -139,20 +140,20 @@ description: "Task list for release 1 – Launch"
 
 ### Tests first
 
-- [ ] T055 [P] [US3] Write `packages/db/src/answers.test.ts`: an answer is an upsert and the latest tap wins; a closed day refuses a new or changed answer; a day becomes an answered day when every due question has an answer; leaving halfway keeps every answer; a change recalculates scores and status from that date forward; no code path other than the answer write creates an answer [CHK-02, CHK-03, CHK-04, CHK-07, STA-04, Constitution II]
-- [ ] T056 [P] [US3] Write `apps/web/src/checkin/resultLine.test.ts`: the line shows score, status and whether the status changed; a not-good day adds the minimum question as tomorrow's small step; the sample text from CHK-09 ("0 of 4 today. Still on track: one day like this does not change it. Tomorrow's small step: read at least one page.") is produced; no forbidden word appears [CHK-09, Constitution I, Constitution VII]
-- [ ] T057 [P] [US3] Write `apps/web/tests/check-in.spec.ts` (Playwright, phone size) for the US3 scenarios in spec.md: one goal per screen and finishing one opens the next; yes and no only; leaving halfway keeps answers; a reminder for the 20th opened at 12:20 AM on the 21st saves to the 20th; yesterday is a quiet link and older days are never offered; a closed date shows a message and opens today; "Nothing to answer today" on a day with no due goals [CHK-01, CHK-02, CHK-03, CHK-05, CHK-06, CHK-11]
-- [ ] T058 [P] [US3] Write `apps/web/tests/check-in-taps.spec.ts` (Playwright, phone size): seed three goals with four questions each and complete the whole check-in using only taps, with no text field or keyboard on any check-in screen [CHK-01, CHK-02, Constitution V]
+- [ ] T056 [P] [US3] Write `packages/db/src/answers.test.ts`: an answer is an upsert and the latest tap wins; a closed day refuses a new or changed answer; a day becomes an answered day when every due question has an answer; leaving halfway keeps every answer; a change recalculates scores and status from that date forward; no code path other than the answer write creates an answer [CHK-02, CHK-03, CHK-04, CHK-07, STA-04, Constitution II]
+- [ ] T057 [P] [US3] Write `apps/web/src/checkin/resultLine.test.ts`: the line shows score, status and whether the status changed; a not-good day adds the minimum question as tomorrow's small step; the sample text from CHK-09 ("0 of 4 today. Still on track: one day like this does not change it. Tomorrow's small step: read at least one page.") is produced; no forbidden word appears [CHK-09, Constitution I, Constitution VII]
+- [ ] T058 [P] [US3] Write `apps/web/tests/check-in.spec.ts` (Playwright, phone size) for the US3 scenarios in spec.md: one goal per screen and finishing one opens the next; yes and no only; leaving halfway keeps answers; a reminder for the 20th opened at 12:20 AM on the 21st saves to the 20th (the moment is set with an `x-test-now` request header read through `now()`); yesterday is a quiet link and older days are never offered; a closed date shows a message and opens today; "Nothing to answer today" on a day with no due goals [CHK-01, CHK-02, CHK-03, CHK-05, CHK-06, CHK-11]
+- [ ] T059 [P] [US3] Write `apps/web/tests/check-in-taps.spec.ts` (Playwright, phone size): seed three goals with four questions each and complete the whole check-in using only taps, with no text field or keyboard on any check-in screen [CHK-01, CHK-02, Constitution V]
 
 ### Implementation
 
-- [ ] T059 [US3] Implement answer queries in `packages/db/src/answers.ts`: `getCheckInState(date)`, `saveAnswer(goalId, date, questionId, value, now)` (creates the check-in on the first tap, then recalculates through `rebuildGoal` from that date) until T055 passes [CHK-03, CHK-04, CHK-07, STA-04]
-- [ ] T060 [US3] Implement `PUT /api/check-ins/[goal]/[date]/answers/[question]` in `apps/web/app/api/check-ins/[goal]/[date]/answers/[question]/route.ts` per the contract, returning the score, status, `statusChanged`, `dayIsAnswered` and `nextStep`; 409 `{ closed: true }` for a closed day [CHK-02, CHK-03, CHK-04, CHK-07]
-- [ ] T061 [US3] Implement `GET /api/check-in` in `apps/web/app/api/check-in/route.ts`: goals due on the date with their due questions, saved answers and whether the date is open; calls `closeDueDays` first [CHK-01, CHK-06, TEC-09]
-- [ ] T062 [US3] Implement `apps/web/src/checkin/resultLine.ts` until T056 passes [CHK-09]
-- [ ] T063 [US3] Create `apps/web/app/(signed-in)/check-in/page.tsx` and a goal screen component: the goal's questions with large Yes and No buttons (at least 44 by 44 pixels), each tap sent at once, and no skip or partial control [CHK-01, CHK-02, CHK-03, QLT-05]
-- [ ] T064 [US3] Add the flow to the check-in page: after the last question the result line is shown, then the next due goal opens, and the first goal due that is not answered is chosen when `goal` is missing [CHK-01, CHK-09]
-- [ ] T065 [US3] Add date handling to the check-in page: today first with yesterday as a quiet link when both are open and not older days; `?date=` goes to that date; a closed date shows a message and opens today; a day with no due goals shows "Nothing to answer today" [CHK-04, CHK-05, CHK-06, CHK-11]
+- [ ] T060 [US3] Implement answer queries in `packages/db/src/answers.ts`: `getCheckInState(date)`, `saveAnswer(goalId, date, questionId, value, now)` (creates the check-in on the first tap, then recalculates through `rebuildGoal` from that date) until T056 passes [CHK-03, CHK-04, CHK-07, STA-04]
+- [ ] T061 [US3] Implement `PUT /api/check-ins/[goal]/[date]/answers/[question]` in `apps/web/app/api/check-ins/[goal]/[date]/answers/[question]/route.ts` per the contract, returning the score, status, `statusChanged`, `dayIsAnswered` and `nextStep`; 409 `{ closed: true }` for a closed day; reads the time only through `now()` from `packages/db` [CHK-02, CHK-03, CHK-04, CHK-07]
+- [ ] T062 [US3] Implement `GET /api/check-in` in `apps/web/app/api/check-in/route.ts`: goals due on the date with their due questions, saved answers and whether the date is open; calls `closeDueDays` first; reads the time only through `now()` from `packages/db` [CHK-01, CHK-06, TEC-09]
+- [ ] T063 [US3] Implement `apps/web/src/checkin/resultLine.ts` until T057 passes [CHK-09]
+- [ ] T064 [US3] Create `apps/web/app/(signed-in)/check-in/page.tsx` and a goal screen component: the goal's questions with large Yes and No buttons (at least 44 by 44 pixels), each tap sent at once, and no skip or partial control [CHK-01, CHK-02, CHK-03, QLT-05]
+- [ ] T065 [US3] Add the flow to the check-in page: after the last question the result line is shown, then the next due goal opens, and the first goal due that is not answered is chosen when `goal` is missing [CHK-01, CHK-09]
+- [ ] T066 [US3] Add date handling to the check-in page: today first with yesterday as a quiet link when both are open and not older days; `?date=` goes to that date; a closed date shows a message and opens today; a day with no due goals shows "Nothing to answer today" [CHK-04, CHK-05, CHK-06, CHK-11]
 
 **Checkpoint**: Answers are saved, scored and recalculated. The check-in works with notifications off.
 
@@ -166,17 +167,17 @@ description: "Task list for release 1 – Launch"
 
 ### Tests first
 
-- [ ] T066 [P] [US4] Write `apps/web/tests/dashboard.spec.ts` (Playwright, phone size) for the US4 scenarios in spec.md and the date acceptance scenarios: no goals shows how to add the first one; JSON without dates added on 18 December 2026 shows "Day 1 of 91"; a goal started 1 December added 18 December at 3 PM has day 18 and first scored day 18 December; a goal added at 11:30 PM starts the next day; "Starts on 4 January" and "Finished on 18 March"; a slipping row says "Two good days in a row move this up."; the banner appears only when today is open and not fully answered; rows are in the order added [DSH-01, DSH-04, DSH-05, DSH-06, DSH-07, DSH-08, GOAL-05]
-- [ ] T067 [P] [US4] Write `apps/web/src/ui/dots.test.tsx` and `apps/web/src/ui/statusBadge.test.tsx`: five dot kinds differ in shape as well as colour, an answered open day shows good or not good, status shows colour, icon and word together, every dot and badge has an accessible name [DSH-02, DSH-03, QLT-05]
+- [ ] T067 [P] [US4] Write `apps/web/tests/dashboard.spec.ts` (Playwright, phone size) for the US4 scenarios in spec.md and the date acceptance scenarios (each sets its moment with an `x-test-now` request header read through `now()`): no goals shows how to add the first one; JSON without dates added on 18 December 2026 shows "Day 1 of 91"; a goal started 1 December added 18 December at 3 PM has day 18 and first scored day 18 December; a goal added at 11:30 PM starts the next day; "Starts on 4 January" and "Finished on 18 March"; a slipping row says "Two good days in a row move this up."; the banner appears only when today is open and not fully answered; rows are in the order added [DSH-01, DSH-04, DSH-05, DSH-06, DSH-07, DSH-08, GOAL-05]
+- [ ] T068 [P] [US4] Write `apps/web/src/ui/dots.test.tsx` and `apps/web/src/ui/statusBadge.test.tsx`: five dot kinds differ in shape as well as colour, an answered open day shows good or not good, status shows colour, icon and word together, every dot and badge has an accessible name [DSH-02, DSH-03, QLT-05]
 
 ### Implementation
 
-- [ ] T068 [US4] Write `packages/db/src/goalDays.test.ts` first, then implement `packages/db/src/goalDays.ts` with `listActiveGoalsWithDays(date)`, so the dashboard reads the database only through `packages/db` [TEC-02, DSH-01, DSH-03]
-- [ ] T069 [US4] Implement `apps/web/src/dashboard/loadDashboard.ts`: calls `closeDueDays`, reads active goals in the order added and their days through `listActiveGoalsWithDays` in `packages/db`, builds each row through `packages/core` (status, days in status or "New", dot window, day N of M, start or finish text) [DSH-01, DSH-02, DSH-03, DSH-04, DSH-08, STA-06, TEC-09]
-- [ ] T070 [P] [US4] Create `apps/web/src/ui/StatusBadge.tsx` with colour, icon and word together and "On track for N days" or "New" [DSH-02, QLT-05]
-- [ ] T071 [P] [US4] Create `apps/web/src/ui/Dots.tsx` with the five shapes and screen-reader text [DSH-03, QLT-05]
-- [ ] T072 [US4] Create `apps/web/src/ui/GoalRow.tsx`: status badge, days in status, dots, "Day 24 of 91" visually separate from status, the way-back line for slipping and off track, "Starts on" and "Finished on" states [DSH-02, DSH-03, DSH-04, DSH-06, DSH-08]
-- [ ] T073 [US4] Create `apps/web/app/(signed-in)/page.tsx`: the check-in banner when today is open and not fully answered, one row per active goal at the top, and the empty state telling the owner how to add the first goal [DSH-01, DSH-05, DSH-07]
+- [ ] T069 [US4] Write `packages/db/src/goalDays.test.ts` first, then implement `packages/db/src/goalDays.ts` with `listActiveGoalsWithDays(date)`, so the dashboard reads the database only through `packages/db` [TEC-02, DSH-01, DSH-03]
+- [ ] T070 [US4] Implement `apps/web/src/dashboard/loadDashboard.ts`: calls `closeDueDays`, reads active goals in the order added and their days through `listActiveGoalsWithDays` in `packages/db`, builds each row through `packages/core` (status, days in status or "New", dot window, day N of M, start or finish text); reads the time only through `now()` from `packages/db` [DSH-01, DSH-02, DSH-03, DSH-04, DSH-08, STA-06, TEC-09]
+- [ ] T071 [P] [US4] Create `apps/web/src/ui/StatusBadge.tsx` with colour, icon and word together and "On track for N days" or "New" [DSH-02, QLT-05]
+- [ ] T072 [P] [US4] Create `apps/web/src/ui/Dots.tsx` with the five shapes and screen-reader text [DSH-03, QLT-05]
+- [ ] T073 [US4] Create `apps/web/src/ui/GoalRow.tsx`: status badge, days in status, dots, "Day 24 of 91" visually separate from status, the way-back line for slipping and off track, "Starts on" and "Finished on" states [DSH-02, DSH-03, DSH-04, DSH-06, DSH-08]
+- [ ] T074 [US4] Create `apps/web/app/(signed-in)/page.tsx`: the check-in banner when today is open and not fully answered, one row per active goal at the top, and the empty state telling the owner how to add the first goal [DSH-01, DSH-05, DSH-07]
 
 **Checkpoint**: Status test vectors are visible end to end. Rows match `computeStatus`.
 
@@ -190,26 +191,26 @@ description: "Task list for release 1 – Launch"
 
 ### Tests first
 
-- [ ] T074 [P] [US5] Write `packages/notifications/src/wording.test.ts`: "Two goals to answer. It takes about a minute." and its other counts, a fixed tag per kind, date and goal, an absolute link built from `APP_URL` as `/check-in?date=<date>`, no forbidden word [NTF-01, NTF-04, Constitution VII]
-- [ ] T075 [P] [US5] Write `packages/notifications/src/send.test.ts` with `web-push` mocked: high urgency, a 60-minute lifetime, the tag sent as the topic, a 404 or 410 result reported as expired [NTF-04, TEC-06]
-- [ ] T076 [P] [US5] Write `packages/db/src/notifications.test.ts`: the combined reminder is unique per date; claiming is atomic so two claimers get one; a claim older than two minutes can be retried; a row more than 60 minutes late is marked expired and not sent; an expired subscription is deleted [NTF-03, NTF-04, TEC-07]
-- [ ] T077 [P] [US5] Write `apps/worker/src/pass.test.ts` with Postgres: closing runs before any message (NTF-02); no reminder when every goal is answered by 9 PM (NTF-01); a restart at 11 PM sends exactly one reminder (TEC-07); a send after an interruption replaces rather than duplicates (NTF-04); down for 30 minutes still sends, down for 90 minutes drops; a pass run at the due time sends in that same pass, so a message goes out within one minute [NTF-01, NTF-02, NTF-03, NTF-04, TEC-05, TEC-07]
-- [ ] T078 [P] [US5] Write `apps/web/tests/notifications.spec.ts` (Playwright): setup page steps in order, test message button, warning "didn't arrive" shown when no phone is connected or the last message did not arrive, and the check-in works fully with notifications blocked [NTF-05, NTF-06, QLT-08]
+- [ ] T075 [P] [US5] Write `packages/notifications/src/wording.test.ts`: "Two goals to answer. It takes about a minute." and its other counts, a fixed tag per kind, date and goal, an absolute link built from `APP_URL` as `/check-in?date=<date>`, no forbidden word [NTF-01, NTF-04, Constitution VII]
+- [ ] T076 [P] [US5] Write `packages/notifications/src/send.test.ts` with `web-push` mocked: high urgency, a 60-minute lifetime, the tag sent as the topic, a 404 or 410 result reported as expired [NTF-04, TEC-06]
+- [ ] T077 [P] [US5] Write `packages/db/src/notifications.test.ts`: the combined reminder is unique per date; claiming is atomic so two claimers get one; a claim older than two minutes can be retried; a row more than 60 minutes late is marked expired and not sent; an expired subscription is deleted [NTF-03, NTF-04, TEC-07]
+- [ ] T078 [P] [US5] Write `apps/worker/src/pass.test.ts` with Postgres, calling `runPass(now)` with chosen moments: closing runs before any message (NTF-02); no reminder when every goal is answered by 9 PM (NTF-01); a restart at 11 PM sends exactly one reminder (TEC-07); a send after an interruption replaces rather than duplicates (NTF-04); down for 30 minutes still sends, down for 90 minutes drops; a pass run at the due time sends in that same pass, so a message goes out within one minute [NTF-01, NTF-02, NTF-03, NTF-04, TEC-05, TEC-07]
+- [ ] T079 [P] [US5] Write `apps/web/tests/notifications.spec.ts` (Playwright): setup page steps in order, test message button, warning "didn't arrive" shown when no phone is connected or the last message did not arrive, and the check-in works fully with notifications blocked (moment set with `x-test-now`) [NTF-05, NTF-06, QLT-08]
 
 ### Implementation
 
-- [ ] T079 [US5] Implement `eveningWording` and `eveningLink(appUrl, date)` in `packages/notifications/src/wording.ts` until T074 passes [NTF-01, NTF-04]
-- [ ] T080 [US5] Implement `sendPush` in `packages/notifications/src/send.ts` with `web-push`: VAPID from the environment, `urgency: high`, `TTL: 3600`, topic from the tag, until T075 passes [TEC-06, NTF-04]
-- [ ] T081 [US5] Implement notification queries in `packages/db/src/notifications.ts`: `createDueEvening`, `claim`, `markSent`, `expireLate`, `removeSubscription`, until T076 passes [TEC-07, NTF-03]
-- [ ] T082 [US5] Implement subscription queries in `packages/db/src/subscriptions.ts` and `POST /api/push/subscriptions` in `apps/web/app/api/push/subscriptions/route.ts` (replaces a row with the same endpoint, never logs it) [NTF-05, QLT-11]
-- [ ] T083 [P] [US5] Create `apps/worker/src/logger.ts` with the same allowlist as the web logger and a test that endpoints and goal text never appear [QLT-11]
-- [ ] T084 [US5] Implement one worker pass in `apps/worker/src/pass.ts`: close days and rebuild scores, create due evening rows for goals due today that are not an answered day, claim, send with the link built from `APP_URL`, mark the result, re-reading answered state at send time, until T077 passes [NTF-01, NTF-02, NTF-03, TEC-05, TEC-07, TEC-09]
-- [ ] T085 [US5] Implement the always-on loop in `apps/worker/src/index.ts`: one pass each minute, no overlapping passes, clean stop on SIGTERM [TEC-05]
-- [ ] T086 [US5] Write the service worker `apps/web/public/sw.js` by hand: show the notification with the payload's title and tag, and on tap open `/check-in?date=<date>` and focus an open window [TEC-06, CHK-06]
-- [ ] T087 [US5] Add `apps/web/public/manifest.webmanifest`, icons, and service worker registration in `apps/web/app/layout.tsx` so the app installs on Android [NTF-05]
-- [ ] T088 [US5] Create `apps/web/app/(signed-in)/setup/page.tsx` with the steps: install the app, allow notifications, exempt Chrome from battery saving, check Do Not Disturb, receive a test message [NTF-05]
-- [ ] T089 [US5] Extend `apps/web/app/(signed-in)/settings/page.tsx` with a "Send test message" button and the warnings when no phone is connected or the last message did not arrive, worded "didn't arrive" [NTF-06]
-- [ ] T090 [US5] Implement `POST /api/push/test` in `apps/web/app/api/push/test/route.ts`: sends to every subscription, 200 with the count, 409 `{ reason: "no_phone" }` [NTF-05, NTF-06]
+- [ ] T080 [US5] Implement `eveningWording` and `eveningLink(appUrl, date)` in `packages/notifications/src/wording.ts` until T075 passes [NTF-01, NTF-04]
+- [ ] T081 [US5] Implement `sendPush` in `packages/notifications/src/send.ts` with `web-push`: VAPID from the environment, `urgency: high`, `TTL: 3600`, topic from the tag, until T076 passes [TEC-06, NTF-04]
+- [ ] T082 [US5] Implement notification queries in `packages/db/src/notifications.ts`: `createDueEvening`, `claim`, `markSent`, `expireLate`, `removeSubscription`, until T077 passes [TEC-07, NTF-03]
+- [ ] T083 [US5] Implement subscription queries in `packages/db/src/subscriptions.ts` and `POST /api/push/subscriptions` in `apps/web/app/api/push/subscriptions/route.ts` (replaces a row with the same endpoint, never logs it) [NTF-05, QLT-11]
+- [ ] T084 [P] [US5] Create `apps/worker/src/logger.ts` with the same allowlist as the web logger and a test that endpoints and goal text never appear [QLT-11]
+- [ ] T085 [US5] Implement one worker pass `runPass(now)` in `apps/worker/src/pass.ts`: close days and rebuild scores, create due evening rows for goals due today that are not an answered day, claim, send with the link built from `APP_URL`, mark the result, re-reading answered state at send time, until T078 passes [NTF-01, NTF-02, NTF-03, TEC-05, TEC-07, TEC-09]
+- [ ] T086 [US5] Implement the always-on loop in `apps/worker/src/index.ts`: one pass each minute with `runPass(new Date())`, no overlapping passes, clean stop on SIGTERM [TEC-05]
+- [ ] T087 [US5] Write the service worker `apps/web/public/sw.js` by hand: show the notification with the payload's title and tag, and on tap open `/check-in?date=<date>` and focus an open window [TEC-06, CHK-06]
+- [ ] T088 [US5] Add `apps/web/public/manifest.webmanifest`, icons, and service worker registration in `apps/web/app/layout.tsx` so the app installs on Android [NTF-05]
+- [ ] T089 [US5] Create `apps/web/app/(signed-in)/setup/page.tsx` with the steps: install the app, allow notifications, exempt Chrome from battery saving, check Do Not Disturb, receive a test message [NTF-05]
+- [ ] T090 [US5] Extend `apps/web/app/(signed-in)/settings/page.tsx` with a "Send test message" button and the warnings when no phone is connected or the last message did not arrive, worded "didn't arrive" [NTF-06]
+- [ ] T091 [US5] Implement `POST /api/push/test` in `apps/web/app/api/push/test/route.ts`: sends to every subscription, 200 with the count, 409 `{ reason: "no_phone" }` [NTF-05, NTF-06]
 
 **Checkpoint**: All five stories work. Release 1 is complete except deployment and proof.
 
@@ -219,16 +220,16 @@ description: "Task list for release 1 – Launch"
 
 **Purpose**: Railway, the staging checks, and every release 1 acceptance scenario. Items marked (manual) need a person or a phone.
 
-- [ ] T091 [P] Write `apps/web/tests/a11y.spec.ts` (Playwright): every button on the dashboard, check-in, goals and settings pages is at least 44 by 44 pixels, and status, dots and buttons have accessible names; and the visible text on every page, seeded with a bad day, a slipping goal, an unanswered day and no goals, contains none of the words streak, broken, failed, lost or missed [QLT-05, Constitution VII]
-- [ ] T092 [P] Audit logging: run the app through a full check-in and goal import with log capture, and assert no password, answer, note, goal text, key or notification address appears, in `apps/web/tests/logs.spec.ts` [QLT-11]
-- [ ] T093 Add per-service Railway config for `web` and `worker`: build and start from the repo root with `pnpm --filter`, watch paths of the service folder and `/packages/**`, web as a single instance [TEC-10]
-- [ ] T094 Add the migration pre-deploy step so `pnpm db:migrate` runs once per release before either service starts, and confirm a migration never breaks the version still running [TEC-11]
-- [ ] T095 (manual) Create the staging and production environments, each with its own database, password, `SESSION_SECRET` and VAPID keys, and set `DATABASE_URL`, `SESSION_SECRET`, `VAPID_*`, `APP_URL`. Set the password with the SQL command from "Setting or changing the password" [TEC-12, QLT-12]
-- [ ] T096 (manual) Deploy to staging, then record in `specs/001-release-1-launch/research.md`: the Postgres version (15 or later), and which entry of the forwarded header holds the real client address; fix `clientAddress` in `apps/web/src/auth/rateLimit.ts` if it differs, and re-run T028 and T029 [QLT-13, TEC-12]
-- [ ] T097 (manual) Run Chrome's Lighthouse in mobile mode with default settings against staging for the dashboard and the check-in, and record that the main content shows within 2.5 seconds [QLT-04]
-- [ ] T098 (manual) On the Android phone: finish `/setup`, receive the test message, and check a reminder arrives within five minutes of 11 PM after three hours with the screen off, and that a worker restart at 11 PM shows exactly one reminder [NTF-03, NTF-04, NTF-05]
-- [ ] T099 Run every release 1 acceptance scenario in `docs/requirements.md` (including the three password scenarios and the status vectors and properties) against staging, tick each in that file or record it in `specs/001-release-1-launch/`, keep the guard test T039 green, and time a check-in of three goals on the phone, taps only, which must take under two minutes [SC-002, SC-009, Constitution V]
-- [ ] T100 Run the walkthrough in `quickstart.md` from a clean checkout and fix anything that is out of date
+- [ ] T092 [P] Write `apps/web/tests/a11y.spec.ts` (Playwright): every button on the dashboard, check-in, goals and settings pages is at least 44 by 44 pixels, and status, dots and buttons have accessible names; and the visible text on every page, seeded with a bad day, a slipping goal, an unanswered day, no goals, an invalid goal paste and a paste with an unknown field, contains none of the words streak, broken, failed, lost or missed [QLT-05, Constitution VII]
+- [ ] T093 [P] Audit logging: run the app through a full check-in and goal import with log capture, and assert no password, answer, note, goal text, key or notification address appears, in `apps/web/tests/logs.spec.ts` [QLT-11]
+- [ ] T094 Add per-service Railway config for `web` and `worker`: build and start from the repo root with `pnpm --filter`, watch paths of the service folder and `/packages/**`, web as a single instance [TEC-10]
+- [ ] T095 Add the migration pre-deploy step so `pnpm db:migrate` runs once per release before either service starts, and confirm a migration never breaks the version still running [TEC-11]
+- [ ] T096 (manual) Create the staging and production environments, each with its own database, password, `SESSION_SECRET` and VAPID keys, and set `DATABASE_URL`, `SESSION_SECRET`, `VAPID_*`, `APP_URL`. Set the password with the SQL command from "Setting or changing the password". Confirm `ALLOW_TEST_CLOCK` is not set in either environment [TEC-12, QLT-12]
+- [ ] T097 (manual) Deploy to staging, then record in `specs/001-release-1-launch/research.md`: the Postgres version (15 or later), and which entry of the forwarded header holds the real client address; fix `clientAddress` in `apps/web/src/auth/rateLimit.ts` if it differs, and re-run T029 and T030 [QLT-13, TEC-12]
+- [ ] T098 (manual) Run Chrome's Lighthouse in mobile mode with default settings against staging for the dashboard and the check-in, and record that the main content shows within 2.5 seconds [QLT-04]
+- [ ] T099 (manual) On the Android phone: finish `/setup`, receive the test message, and check a reminder arrives within five minutes of 11 PM after three hours with the screen off, and that a worker restart at 11 PM shows exactly one reminder [NTF-03, NTF-04, NTF-05]
+- [ ] T100 Run every release 1 acceptance scenario in `docs/requirements.md` (including the three password scenarios and the status vectors and properties) on staging for the real-time scenarios and the phone checks. The dated scenarios (for example 18 December 2026, 12:20 AM on the 21st, 11:30 PM) are proved by the automated specs with the clock seam. Tick each in `docs/requirements.md` or record it in `specs/001-release-1-launch/`, keep the guard test T040 green, and time a check-in of three goals on the phone, taps only, which must take under two minutes [SC-002, SC-009, Constitution V]
+- [ ] T101 Run the walkthrough in `quickstart.md` from a clean checkout and fix anything that is out of date
 
 ---
 
@@ -237,13 +238,13 @@ description: "Task list for release 1 – Launch"
 ### Phase Dependencies
 
 - **Setup (Phase 1)**: starts at once. T001 to T003 first, then T004 to T009 in parallel.
-- **Foundational (Phase 2)**: needs Phase 1. Rule tests T010 to T014 first, in parallel. Code T015 to T017 after them. Schema T018 and T019, then T020 to T022. T023 to T025 can run alongside. T026 closes the phase.
+- **Foundational (Phase 2)**: needs Phase 1. Rule tests T010 to T014 first, in parallel. Code T015 to T017 after them. Schema T018 and T019, then T020 to T022. T023 to T025 and T026 can run alongside. T027 closes the phase.
 - **US1 (Phase 3)**: needs Phase 2. Nothing else depends on the password page, but every later page uses `requireSession()`, so US1 goes first.
-- **US2 (Phase 4)**: needs US1 for the guard. T040 to T042 and T044 to T047 touch only `packages/goal-format` and can start as soon as Phase 1 ends.
+- **US2 (Phase 4)**: needs US1 for the guard. T041 to T043 and T045 to T048 touch only `packages/goal-format` and can start as soon as Phase 1 ends.
 - **US3 (Phase 5)**: needs US2 (a goal must exist) and Phase 2.
 - **US4 (Phase 6)**: needs US3 for real answers; its tests use seeded data.
-- **US5 (Phase 7)**: needs US2 and US3. The `packages/notifications` work (T074 to T075, T079 to T080) does not depend on the web pages.
-- **Deploy and Prove (Phase 8)**: needs all stories. T091 and T092 can start once their pages exist.
+- **US5 (Phase 7)**: needs US2 and US3. The `packages/notifications` work (T075 to T076, T080 to T081) does not depend on the web pages.
+- **Deploy and Prove (Phase 8)**: needs all stories. T092 and T093 can start once their pages exist.
 
 ### Within Each Story
 
@@ -252,10 +253,10 @@ Tests first and failing, then code, then the page, then the end-to-end spec.
 ### Parallel Opportunities
 
 - Phase 1: T004 to T009.
-- Phase 2: T010 to T014; T023 to T025.
-- US2: T040 to T043.
-- US3: T055 to T057.
-- US5: T074 to T078.
+- Phase 2: T010 to T014; T023 to T025 and T026.
+- US2: T041 to T044.
+- US3: T056 to T058.
+- US5: T075 to T079.
 
 ## Parallel Example: Foundational rule tests
 
@@ -287,17 +288,18 @@ Every release 1 requirement has at least one task. `/speckit-analyze` checks thi
 
 | Area | IDs | Tasks |
 | --- | --- | --- |
-| Goals | GOAL-01 to 08 | T040 to T054 |
-| Check-in | CHK-01 to 09, 11 | T055 to T065 (CHK-07 and CHK-08 also T021, T022) |
-| Status | STA-01 to 06 | T010 to T012, T015 (STA-04 also T021, T022, T055; STA-05 T014, T017; STA-06 T069) |
-| Dashboard | DSH-01 to 08 | T066 to T073 |
-| Notifications | NTF-01 to 06 | T074 to T090 |
-| Quality | QLT-01 to 05, 07, 08, 11 to 14 | QLT-01 to 03, 12 to 14: T027 to T039. QLT-02: T038. QLT-04: T097. QLT-05: T024, T063, T067, T091. QLT-07: T006, T040, T052. QLT-08: T078. QLT-11: T023, T083, T092 |
-| Technical | TEC-01 to 12 | TEC-01: T001 to T009. TEC-02: T018, T019, T030, T068. TEC-03: T015 to T017. TEC-04: T042, T045, T047. TEC-05: T077, T084, T085. TEC-06: T075, T080, T086. TEC-07: T076, T081, T084. TEC-08: T013, T016. TEC-09: T021, T022, T061. TEC-10: T093. TEC-11: T019, T094. TEC-12: T095, T096 |
+| Goals | GOAL-01 to 08 | T041 to T055 |
+| Check-in | CHK-01 to 09, 11 | T056 to T066 (CHK-07 and CHK-08 also T021, T022) |
+| Status | STA-01 to 06 | T010 to T012, T015 (STA-04 also T021, T022, T056; STA-05 T014, T017; STA-06 T070) |
+| Dashboard | DSH-01 to 08 | T067 to T074 |
+| Notifications | NTF-01 to 06 | T075 to T091 |
+| Quality | QLT-01 to 05, 07, 08, 11 to 14 | QLT-01 to 03, 12 to 14: T028 to T040. QLT-02: T039. QLT-04: T098. QLT-05: T024, T064, T068, T092. QLT-07: T006, T041, T053. QLT-08: T079. QLT-11: T023, T084, T093 |
+| Technical | TEC-01 to 12 | TEC-01: T001 to T009. TEC-02: T018, T019, T031, T069. TEC-03: T015 to T017. TEC-04: T043, T046, T048. TEC-05: T078, T085, T086. TEC-06: T076, T081, T087. TEC-07: T077, T082, T085. TEC-08: T013, T016. TEC-09: T021, T022, T062. TEC-10: T094. TEC-11: T019, T095. TEC-12: T096, T097 |
 
 ## Notes
 
 - QLT-06 (backups) is skipped by the owner and has no task.
-- Constitution V (under two minutes, taps only) is checked by T058 and the timed run in T099.
+- The clock seam T026 lets the dated acceptance scenarios run in the web app (Constitution III).
+- Constitution V (under two minutes, taps only) is checked by T059 and the timed run in T100.
 - Nothing marked for releases 2 to 5 is built. Columns the requirements say to store from release 1 are created in T018 and left unused.
-- No library outside `docs/tech-stack.md` and the three approved additions is added (T003).
+- No library outside `docs/tech-stack.md` and the three approved additions is added (T002).

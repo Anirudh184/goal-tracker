@@ -4,6 +4,8 @@
 
 Every page and request below needs a signed-in session, except the password page and the health check (QLT-03). Without a session, a page redirects to `/login` and a request answers 401 with no body. While no password is set, every path except `/api/health` shows only "No password set" (QLT-14). Request and response bodies are JSON. Nothing in a body, cookie or endpoint is logged (QLT-11).
 
+**Test clock.** When `ALLOW_TEST_CLOCK` is `true` (test runs only), a request header `x-test-now: <ISO instant>` sets the time the request sees. Otherwise the header is ignored. No endpoint sets it.
+
 ## Pages
 
 | Path | Shows | Requirements |
