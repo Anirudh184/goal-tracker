@@ -66,6 +66,7 @@ type ParseResult =
 
 ```ts
 eveningWording(goalCount: number): { title: string; body: string; tag: string }   // the sample in "Message order and samples"
+eveningLink(appUrl: string, date: string): string   // absolute link, `${appUrl}/check-in?date=${date}`
 sendPush(subscription, payload, opts: { urgency: 'high'; ttl: 3600; topic: string }): Promise<SendResult>
 ```
 

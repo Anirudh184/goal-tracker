@@ -31,10 +31,10 @@ Approach: a pnpm workspace with two services. `web` (Next.js) serves pages and r
 | II. Owner's answers are the only source of scores | Only `PUT .../answers/{question}` writes `answers`. Import, worker and (later) Claude have no write path to answers | Pass |
 | III. Same answers, same status | `computeStatus` and the date rules are pure functions in `packages/core` with "now" and the zone as arguments (contracts/core-functions.md) | Pass |
 | IV. Answers are never lost | One write per tap. `goal_days` is derived and `rebuildGoal` can recompute it from answers (research.md, Decision 10) | Pass |
-| V. The night must be easy | One screen per goal, taps only, result line after each goal. Timing checked in the walkthrough and SC-002 | Pass |
+| V. The night must be easy | One screen per goal, taps only, result line after each goal. A taps-only Playwright test and a timed three-goal run on the phone check SC-002 | Pass |
 | VI. The app never calls an AI service | No AI SDK or API call anywhere in either service | Pass |
-| VII. Kind words | A lint-style test scans all user-facing text for streak, broken, failed, lost and missed. Internal enum values are never shown | Pass |
-| VIII. Private by default | Middleware and `requireSession()` guard every page and request (research.md, Decision 5) | Pass |
+| VII. Kind words | All user-facing text lives in `apps/web/src/copy.ts` and the notification wording. A test scans those files, and a Playwright run scans the visible text of every page, for streak, broken, failed, lost and missed. Internal enum values are never shown | Pass |
+| VIII. Private by default | `proxy.ts` and `requireSession()` guard every page and request, and a test walks every route (research.md, Decision 5) | Pass |
 | IX. Small releases | Only release 1 tables and routes are created. Release 2 to 5 columns the requirements say to store are created and unused | Pass |
 | X. Test first for rules | Tasks put the `core` and `goal-format` tests before their code. Every vector and property is an automated test | Pass |
 | Technical boundaries: libraries | Three unlisted additions, each with a one-line reason below, approved by the owner on 2026-12-18 | Pass |
@@ -73,9 +73,9 @@ apps/
 │   │   │   ├── settings/        # NTF-06, QLT-02
 │   │   │   └── setup/           # NTF-05
 │   │   └── api/                 # session, goals, answers, push, health
-│   ├── middleware.ts            # Cheap session check (QLT-03)
+│   ├── proxy.ts                 # Cheap session check, Next.js 16 name for middleware (QLT-03)
 │   ├── public/                  # sw.js, manifest, icons
-│   ├── src/                     # auth, rate limit, logger, data loaders
+│   ├── src/                     # auth, rate limit, logger, copy.ts (all user-facing text), data loaders
 │   └── tests/                   # Playwright at phone size
 └── worker/
     ├── src/                     # One-minute loop: close days, create, claim, send
@@ -111,7 +111,7 @@ Each stage ends with its tests passing. Details become tasks in `/speckit-tasks`
 1. **Workspace and tooling**: install dependencies, build setup, test runner, `pnpm dev`, `test`, `lint`, `typecheck`, `db:migrate` working from the root.
 2. **Rules, test first**: `core` tests (five vectors, five properties, date rules, scoring), then code. Then `goal-format` tests (extraction, all errors, defaults, warnings, 100 KB limit), then code. TEC-03, TEC-04, STA-01 to STA-06, GOAL-02 to GOAL-05.
 3. **Database**: schema and first migration, `closeDueDays`, `rebuildGoal`, queries, tested against Docker Postgres. TEC-02, TEC-08, TEC-09, TEC-11.
-4. **Sign-in**: password page, cookie, middleware, rate limit, "No password set". QLT-01 to QLT-03, QLT-11 to QLT-14.
+4. **Sign-in**: password page, cookie, proxy, owner query in `packages/db`, rate limit, "No password set". QLT-01 to QLT-03, QLT-11 to QLT-14.
 5. **Goals**: paste, preview, save, duplicate and fifth-goal warnings, archive. GOAL-01 to GOAL-08.
 6. **Check-in and dashboard**: answer requests, result line, banner, rows, dots. CHK-01 to CHK-11, DSH-01 to DSH-08, QLT-05, QLT-07, QLT-08.
 7. **Notifications**: service worker, subscription, setup page, test message, worker loop, claim and send. NTF-01 to NTF-06, TEC-05 to TEC-07.

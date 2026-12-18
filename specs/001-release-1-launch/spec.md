@@ -110,6 +110,7 @@ At the evening time a reminder arrives on the owner's Android phone, covering ev
 3. **Given** the phone's screen has been off for three hours, **Then** the reminder arrives within five minutes of 11 PM.
 4. **Given** the evening time arrives, **Then** the previous day is closed and scores are updated before any message is sent.
 5. **Given** the last message did not arrive or no phone is connected, **When** Settings is opened, **Then** a warning says so, using "didn't arrive" and never "failed".
+6. **Given** the owner taps a reminder, **Then** the check-in for the date the reminder was sent for opens.
 6. **Given** notifications are off or not working, **Then** the check-in still works fully.
 
 ---
@@ -236,11 +237,11 @@ In release 1, tapping the evening reminder opens the check-in as set out in CHK-
 ### Measurable Outcomes
 
 - **SC-001**: A valid pasted goal is saved after one preview step, and an invalid one shows every mistake in a single list with nothing saved.
-- **SC-002**: A check-in for three goals takes under two minutes using taps only (Constitution V).
+- **SC-002**: A check-in for three goals takes under two minutes using taps only, with no typing needed on any check-in screen (Constitution V). It is measured by a timed run on the phone, from opening the check-in to the last answer.
 - **SC-003**: Every test vector and property in "Status rules" produces the stated status on every day, with no exceptions.
 - **SC-004**: After a single bad day that follows good days, no screen or message treats the goal as failing: its status stays On track.
 - **SC-005**: The dashboard and check-in show their main content within 2.5 seconds on a mobile page-speed test.
-- **SC-006**: The evening reminder reaches the phone within one minute of the evening time, or within five minutes when the phone's screen has been off for three hours, and the phone never shows the same reminder twice.
+- **SC-006**: The evening reminder is sent within one minute of the evening time, and reaches the phone within five minutes of it when the phone's screen has been off for three hours. The phone never shows the same reminder twice.
 - **SC-007**: With nobody signed in, 100% of requests for data return no data.
 - **SC-008**: After 30 days of use, at least 25 of 30 nights are answered and the median check-in is under two minutes.
 - **SC-009**: Every release 1 acceptance scenario in `docs/requirements.md` passes.
