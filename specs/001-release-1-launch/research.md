@@ -11,15 +11,17 @@ Current stable versions on 2026-12-18, from the npm registry. The lockfile pins 
 | Tool | Version | Tool | Version |
 | --- | --- | --- | --- |
 | Node (local) | 22.15.0 | Tailwind CSS | 4.3.5 |
-| pnpm | 12.29.0 | Vitest | 5.1.2 |
-| TypeScript | 7.1.2 | fast-check | 5.0.1 |
-| Next.js | 16.5.3 (needs Node 20.9+) | Playwright | 1.66.1 |
+| pnpm | 12.30.1 | Vitest | 5.1.2 |
+| TypeScript | 6.0.3 (see below) | fast-check | 5.0.1 |
+| Next.js | 16.5.3 (needs Node 20.9+) | Playwright | 1.66.0 |
 | React | 19.3.1 | bcryptjs | 3.0.3 (ships its own types) |
 | Drizzle ORM / Kit | 0.45.4 / 0.31.11 | web-push | 4.0.0 |
 | Zod | 4.6.7 | Luxon | 3.7.2 |
 
-- The root `package.json` pins `pnpm@10.0.0` as a placeholder. It is replaced with the installed version when the workspace is installed.
-- TypeScript 7 is a new major version. Before pinning it, confirm Next.js, Vitest and the lint tooling run on it. If one does not, pin the latest TypeScript 6.x for all packages and record that in the task.
+- The root `package.json` pins `pnpm@12.30.1`, installed with `npm install -g pnpm@12.30.1`. pnpm 12 ships as a native binary that the corepack bundled with Node 22.15 cannot run, so `corepack enable` is not used. Other typescript-eslint, ESLint and `@types` versions are the latest at install time and are pinned in `pnpm-lock.yaml`.
+- **TypeScript is pinned to 6.0.3, not 7.** The task T003 check found that typescript-eslint 8.76.0 (the latest) declares support for TypeScript `>=4.8.4 <6.1.0` only, and pnpm reported an unmet peer with 7.0.2. 6.0.3 is the latest 6.x. Revisit when typescript-eslint supports 7.
+- pnpm 12 refuses installs with unreviewed dependency build scripts. The only ones are esbuild's, and its binary arrives through optional platform packages, so they are denied in `pnpm-workspace.yaml` (`allowBuilds: esbuild: false`).
+- `drizzle-kit` pulls in two deprecated packages (`@esbuild-kit/*`). It is a dev-only tool, so this is accepted.
 - Railway's Postgres version is checked on staging. The notifications unique rule needs Postgres 15 or later (see Decision 9).
 
 ## Decisions
@@ -28,7 +30,9 @@ Current stable versions on 2026-12-18, from the npm registry. The lockfile pins 
 - **Decision**: Each package builds with `tsc` (project references) and exports its compiled `dist`. `apps/web` and `apps/worker` import the built packages. `pnpm dev` runs the package build in watch mode next to the apps.
 - **Rationale**: TEC-01 makes `worker` a plain Node process, which cannot import TypeScript source from sibling packages without a runner. Compiling once serves both services and keeps `packages/core` free of framework code (Constitution III).
 - **Alternatives**: a TypeScript runner for the worker (a new library, not allowed without asking); Next `transpilePackages` for web only (two ways of consuming one package).
-- **Note**: `tsconfig.base.json` has `noEmit: true`. Package tsconfigs override it when the build task is done.
+- **Module resolution**: the packages and the worker use `module: NodeNext` with `.js` extensions in relative imports, because the worker runs the compiled output as plain Node ESM. Only `apps/web` overrides this with `moduleResolution: bundler`, as Next.js needs.
+- **Build files**: each package has `tsconfig.build.json` (composite, emits to `dist`, excludes tests) and `tsconfig.json` (includes tests, no emit, used for `typecheck` and by the editor). The root `tsconfig.json` lists the build projects, so `pnpm build` is `tsc -b`. Root `test`, `typecheck` and `db:migrate` build first.
+- **Tests read `dist`**: packages import each other through their built output, so `pnpm test` builds first.
 
 ### 2. The status function is pure and takes day records, not answers
 - **Decision**: `packages/core` has `computeStatus(days)`. A day record holds the date, whether it is open, closed or not scheduled, due question count, good answer count, and whether every due question is answered. It returns, per day, the status, the score, the outcome and days in status. Fractions are compared with whole numbers, for example `3 * good >= 2 * due` for a good day (STA-03), never decimals.

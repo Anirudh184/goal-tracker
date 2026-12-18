@@ -1,0 +1,21 @@
+# Local Postgres for development and tests. Separate from the Railway databases.
+# Postgres 15 or later is needed for the notifications unique rule (research.md, Decision 9).
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: goaltracker
+      POSTGRES_PASSWORD: goaltracker
+      POSTGRES_DB: goaltracker
+    ports:
+      - "5432:5432"
+    volumes:
+      - goaltracker-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U goaltracker"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  goaltracker-pgdata:
