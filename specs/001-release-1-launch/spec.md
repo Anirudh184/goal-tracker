@@ -7,6 +7,12 @@
 
 `docs/requirements.md` is the source of truth. Requirement IDs below are the IDs in that file. Where this spec and that file differ, that file wins. The TEC requirements (TEC-01 to TEC-12) and the data model are technical constraints for the plan, not part of this spec. QLT-06 (backups) is skipped by the owner and is not in release 1.
 
+## Clarifications
+
+### Session 2026-12-18
+
+- Q: Can an archived goal be brought back in release 1? → A: No. Archiving is one-way in release 1, with no restore, and a confirmation is shown before archiving. Its data is kept.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Open the app only with the password (Priority: P1)
@@ -46,6 +52,7 @@ The owner plans a goal in a chat with Claude, which gives a JSON goal. The owner
 7. **Given** JSON with an unknown field, **When** it is pasted, **Then** the field is ignored and listed as a warning.
 8. **Given** an active goal with the title "Read six books", **When** " read SIX books " is added, **Then** the app asks for confirmation before adding it.
 9. **Given** four active goals, **When** a fifth is added, **Then** a warning about focus is shown and the goal is still added.
+10. **Given** an active goal, **When** the owner chooses to archive it and confirms, **Then** it leaves the dashboard and notifications, its answers are kept, and no screen offers to restore it.
 
 ---
 
@@ -150,7 +157,7 @@ Comeback days (Terms and BAD) are release 2 and not built here.
 - **GOAL-05**: Before saving, a read-only preview shows every value with defaults filled in and the minimum question marked.
 - **GOAL-06**: If an active goal has the same title, compared after trimming and ignoring case, the app asks for confirmation before adding another.
 - **GOAL-07**: Adding a fifth active goal shows a warning about focus but is allowed.
-- **GOAL-08**: A goal can be archived. It leaves the dashboard and notifications, and its history is kept.
+- **GOAL-08**: A goal can be archived. It leaves the dashboard and notifications, and its history is kept. The app asks for confirmation before archiving. Archiving is one-way in release 1: there is no restore.
 
 The goal format (fields, defaults and valid values, including the default end date counted from the later of the start date and today) is the one in "Goal format" of `docs/requirements.md`. The goal's actions and result target are stored with the goal from release 1 but are not used until later releases.
 
@@ -244,6 +251,6 @@ In release 1, tapping the evening reminder opens the check-in as set out in CHK-
 - The owner's time zone is Asia/Kolkata, as the default in `docs/requirements.md`. Changing it is release 2.
 - The evening time is 11:00 PM in release 1. Changing it and the morning message are release 2.
 - Goals are planned outside the app, in a chat with Claude, and arrive as JSON. In release 1 they are only pasted or chosen as a file. Claude connecting directly is release 3.
-- Out of scope for release 1: editing goals, pausing, deleting, notes, comeback days, morning messages, privacy setting for titles, Claude connection, today's action, result numbers, offline answers, goal export or end-of-goal handling, and the outside uptime check (everything marked Release 2 to 5).
+- Out of scope for release 1: editing goals, pausing, deleting, restoring archived goals, notes, comeback days, morning messages, privacy setting for titles, Claude connection, today's action, result numbers, offline answers, goal export or end-of-goal handling, and the outside uptime check (everything marked Release 2 to 5).
 - Backups are skipped by the owner (QLT-06).
 - Constitution rules in `.specify/memory/constitution.md` apply, including no use of the words streak, broken, failed, lost or missed in anything the app shows.
