@@ -18,7 +18,7 @@ Approach: a pnpm workspace with two services. `web` (Next.js) serves pages and r
 **Target Platform**: Railway (web and worker services, staging and production environments, TEC-12). Client is Chrome on Android as an installed web app
 **Project Type**: Web application and a background worker in one pnpm monorepo
 **Performance Goals**: Dashboard and check-in main content within 2.5 seconds in a mobile Lighthouse run with default settings (QLT-04). Reminder within one minute of its due time (NTF-03)
-**Constraints**: No AI call from the app (Constitution VI). The web app and worker read the time only through `now()` in `packages/db`, which honours a test override only when `ALLOW_TEST_CLOCK` is `true` (research.md, Decision 16). One signed-in session needed for every data request (QLT-03). Logs hold no secrets or personal text (QLT-11). Migrations never break the running version (TEC-11)
+**Constraints**: No AI call from the app (Constitution VI). The web app reads the time only through `now()` (`@goal-tracker/db/clock`), which honours a test override only when `ALLOW_TEST_CLOCK` is `true`. The worker passes the real time to `runPass(now)` and never reads an override (research.md, Decision 16). One signed-in session needed for every data request (QLT-03). Logs hold no secrets or personal text (QLT-11). Migrations never break the running version (TEC-11)
 **Scale/Scope**: One owner, one or a few phones, at most a handful of active goals, up to 7 questions each. No scale work needed
 
 ## Constitution Check
