@@ -6,6 +6,12 @@
 export const copy = {
   appName: 'Goal tracker',
   noPasswordSet: 'No password set',
+  password: 'Password',
+  signIn: 'Sign in',
+  wrongPassword: "That password isn't right.",
+  signInWait: (minutes: number) =>
+    `Too many tries. Wait ${minutes} ${minutes === 1 ? 'minute' : 'minutes'}, then try again.`,
+  signInUnreachable: "Couldn't sign in. Check your connection and try again.",
   yes: 'Yes',
   no: 'No',
   signOut: 'Sign out',

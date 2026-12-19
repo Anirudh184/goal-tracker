@@ -22,6 +22,10 @@
     "./clock": {
       "types": "./dist/clock.d.ts",
       "default": "./dist/clock.js"
+    },
+    "./migrate": {
+      "types": "./dist/migrate.d.ts",
+      "default": "./dist/migrate.js"
     }
   },
   "scripts": {

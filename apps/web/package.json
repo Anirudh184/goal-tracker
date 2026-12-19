@@ -25,6 +25,6 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
-    "e2e": "playwright test"
+    "e2e": "tsc -b ../../tsconfig.json && playwright test"
   }
 }
