@@ -18,6 +18,9 @@
   "references": [
     {
       "path": "../core/tsconfig.build.json"
+    },
+    {
+      "path": "../goal-format/tsconfig.build.json"
     }
   ]
 }

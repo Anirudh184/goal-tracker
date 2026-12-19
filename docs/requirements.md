@@ -143,6 +143,8 @@ A goal is planned outside the app, in a chat with Claude, and arrives as JSON. I
 
 If every question has `weekdays`, the goal is invalid, because no question can be the minimum.
 
+Every text field is trimmed before it is checked and saved, so a value that is only spaces counts as empty.
+
 ### Requirements
 
 | ID | Requirement | Release |
@@ -153,7 +155,7 @@ If every question has `weekdays`, the goal is invalid, because no question can b
 | GOAL-04 | Unknown fields are ignored and listed as a warning | 1 |
 | GOAL-05 | Before saving, a read-only preview shows every value with defaults filled in and the minimum question marked | 1 |
 | GOAL-06 | If an active goal has the same title, compared after trimming and ignoring case, the app asks for confirmation before adding another | 1 |
-| GOAL-07 | Adding a fifth active goal shows a warning about focus but is allowed | 1 |
+| GOAL-07 | Adding a fifth active goal, or any later one, shows a warning about focus but is allowed | 1 |
 | GOAL-08 | A goal can be archived, after a confirmation. It leaves the dashboard and notifications, and its history is kept. In release 1 archiving cannot be undone | 1 |
 | GOAL-09 | Every field can be edited in the app, and a goal can be created from a blank form using the same checks | 2 |
 | GOAL-10 | Changes to questions, active days or good answers apply from today if today has no answers yet, otherwise from tomorrow. Earlier days keep their wording and score | 2 |

@@ -157,7 +157,8 @@ Comeback days (Terms and BAD) are release 2 and not built here.
 - **GOAL-04**: Unknown fields are ignored and listed as a warning.
 - **GOAL-05**: Before saving, a read-only preview shows every value with defaults filled in and the minimum question marked.
 - **GOAL-06**: If an active goal has the same title, compared after trimming and ignoring case, the app asks for confirmation before adding another.
-- **GOAL-07**: Adding a fifth active goal shows a warning about focus but is allowed.
+- **GOAL-07**: Adding a fifth active goal, or any later one, shows a warning about focus but is allowed.
+- **GOAL-03** also: every text field is trimmed before it is checked and saved, so a value that is only spaces counts as empty.
 - **GOAL-08**: A goal can be archived. It leaves the dashboard and notifications, and its history is kept. The app asks for confirmation before archiving. Archiving is one-way in release 1: there is no restore.
 
 The goal format (fields, defaults and valid values, including the default end date counted from the later of the start date and today) is the one in "Goal format" of `docs/requirements.md`. The goal's actions and result target are stored with the goal from release 1 but are not used until later releases.

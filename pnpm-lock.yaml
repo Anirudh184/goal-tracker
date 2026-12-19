@@ -280,6 +280,9 @@ importers:
       '@goal-tracker/core':
         specifier: workspace:*
         version: link:../core
+      '@goal-tracker/goal-format':
+        specifier: workspace:*
+        version: link:../goal-format
       drizzle-orm:
         specifier: 0.45.4
         version: 0.45.4(@types/pg@8.23.1)(pg@8.23.1)
@@ -296,6 +299,9 @@ importers:
 
   packages/goal-format:
     dependencies:
+      '@goal-tracker/core':
+        specifier: workspace:*
+        version: link:../core
       zod:
         specifier: 4.6.7
         version: 4.6.7

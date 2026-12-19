@@ -33,7 +33,7 @@ Body `{ "text": string }` (pasted text or file contents, at most 100 KB). 200 wi
 Body `{ "text": string, "source": "paste" | "file", "confirmDuplicate": boolean }`. Runs the same checks as preview. 201 with the new goal, or 422 with the same `errors`, or 409 with `duplicateOf` when a duplicate title is not confirmed. Stores the goal, its questions, its actions and the raw text.
 
 ### `POST /api/goals/{id}/archive`
-Body `{ "confirm": true }`. 204. One-way. 409 if already archived.
+Body `{ "confirm": true }`. 204. One-way. 409 if already archived, 404 if there is no such goal, 400 without the confirmation.
 
 ### `PUT /api/check-ins/{goal}/{date}/answers/{question}`
 Body `{ "value": boolean }`. Upserts one answer, then recalculates the goal from that date forward. 200 with `{ "score": { "good": number, "due": number }, "status": string, "statusChanged": boolean, "dayIsAnswered": boolean, "nextStep": string | null }`. 409 `{ "closed": true }` when the day has closed. Idempotent, latest tap wins (CHK-03, CHK-04, CHK-07, STA-04).

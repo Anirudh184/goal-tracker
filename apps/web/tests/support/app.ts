@@ -22,6 +22,8 @@ export function connect() {
     clearPassword: () => pool.query("UPDATE users SET password_hash = ''"),
     passwordHash: async (): Promise<string> =>
       (await pool.query('SELECT password_hash FROM users')).rows[0].password_hash,
+    clearGoals: () => pool.query('TRUNCATE goals CASCADE'),
+    rows: async <T>(query: string): Promise<T[]> => (await pool.query(query)).rows as T[],
     close: () => pool.end(),
   };
 }

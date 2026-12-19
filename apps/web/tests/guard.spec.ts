@@ -38,7 +38,9 @@ test.beforeAll(() => database.setPassword(PASSWORD));
 test.afterAll(() => database.close());
 
 test('the walk finds the pages and routes', () => {
-  expect(pages).toEqual(expect.arrayContaining(['/', '/login', '/settings']));
+  expect(pages).toEqual(
+    expect.arrayContaining(['/', '/login', '/settings', '/goals/new', '/goals/00000000-0000-0000-0000-000000000000']),
+  );
   expect(routes.map((r) => r.url)).toEqual(expect.arrayContaining(['/api/health', '/api/session']));
 });
 

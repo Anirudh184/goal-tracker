@@ -7,7 +7,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "tsc -b",
+    "build": "tsc -b && node packages/goal-format/scripts/emit-schema.mjs",
     "dev": "pnpm -r --parallel --if-present dev",
     "test": "pnpm build && pnpm -r --if-present test",
     "lint": "pnpm -r --if-present lint",

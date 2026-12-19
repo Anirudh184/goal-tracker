@@ -62,7 +62,8 @@ async function lockGoal(tx: Tx, goalId: string): Promise<void> {
   await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${goalId}))`);
 }
 
-async function rebuildLocked(
+/** For callers that already hold a transaction, such as saving a new goal. */
+export async function rebuildLocked(
   tx: Tx,
   goalId: string,
   now: Date,

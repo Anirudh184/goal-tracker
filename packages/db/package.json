@@ -5,6 +5,7 @@
   "type": "module",
   "dependencies": {
     "@goal-tracker/core": "workspace:*",
+    "@goal-tracker/goal-format": "workspace:*",
     "drizzle-orm": "0.45.4",
     "pg": "8.23.1"
   },
