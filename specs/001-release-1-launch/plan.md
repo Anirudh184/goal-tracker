@@ -125,7 +125,7 @@ No Constitution Check violations. These unlisted libraries were approved by the 
 | --- | --- | --- |
 | `pg` | Drizzle needs a Postgres driver to connect | None of the listed libraries connects to Postgres |
 | ESLint, `typescript-eslint`, `@next/eslint-plugin-next` | `pnpm lint` is a required command | No linter is listed |
-| `@types/node`, `@types/react`, `@types/react-dom`, `@types/luxon`, `@types/web-push` | Strict TypeScript needs types for libraries that ship none | The libraries listed do not include them |
+| `@types/node`, `@types/react`, `@types/react-dom`, `@types/luxon`, `@types/web-push`, `@types/pg` (added 2026-12-18 with the owner's approval, because `pg` ships no types) | Strict TypeScript needs types for libraries that ship none | The libraries listed do not include them |
 
 ## Risks and checks
 

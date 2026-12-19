@@ -116,7 +116,7 @@ These libraries are not in `docs/tech-stack.md`. The owner approved all three on
 | --- | --- | --- |
 | `pg` (Postgres driver) | Drizzle needs a driver to reach Postgres, and none is listed | Add `pg` |
 | ESLint with `typescript-eslint` and `@next/eslint-plugin-next` | `pnpm lint` is a required command and no linter is listed | Add |
-| `@types/node`, `@types/react`, `@types/react-dom`, `@types/luxon`, `@types/web-push` | The listed libraries have no built-in types for strict TypeScript | Add, as dev dependencies only |
+| `@types/node`, `@types/react`, `@types/react-dom`, `@types/luxon`, `@types/web-push`, `@types/pg` | The listed libraries have no built-in types for strict TypeScript | Add, as dev dependencies only |
 
 Already counted as part of the listed tools, so not extra: `react` and `react-dom` (Next.js needs them), `drizzle-kit` (Drizzle's migration tool), `@tailwindcss/postcss` (Tailwind's build plugin).
 
