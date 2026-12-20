@@ -71,3 +71,13 @@ export function dayNumber(
     Math.round(DateTime.fromISO(to, { zone: 'utc' }).diff(start, 'days').days);
   return { day: days(today) + 1, of: days(endDate) + 1 };
 }
+
+/** A real date written `YYYY-MM-DD`. */
+export function isCalendarDate(value: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) && DateTime.fromISO(value, { zone: 'utc' }).isValid;
+}
+
+/** The calendar date `days` after (or, when negative, before) a date. */
+export function addDays(date: string, days: number): string {
+  return DateTime.fromISO(date, { zone: 'utc' }).plus({ days }).toISODate() as string;
+}

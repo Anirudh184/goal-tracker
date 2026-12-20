@@ -193,6 +193,17 @@ These rules are for the Claude skill that plans goals. The skill is separate fro
 | CHK-10 | One optional note of up to 200 characters can be added per goal per day | 2 |
 | CHK-11 | A day with no due goals shows “Nothing to answer today” and sends no reminder | 1 |
 
+**Result line (CHK-09).** The line starts with the score, “3 of 4 today.”, then says what happened to the status:
+
+| Case | Wording |
+| --- | --- |
+| Not a good day, still on track | “Still on track: one day like this does not change it.” |
+| Any other day with no change | “Still on track.”, “Still slipping.” or “Still off track.” |
+| Status moved up | “Moved up to on track.” or “Moved up to slipping.” |
+| Status moved down | “Now slipping.” or “Now off track.” |
+
+A day that was not good ends with “Tomorrow’s small step:” and the minimum question. A question that starts “Did you” loses those words and the “?”, so “Did you read at least one page?” becomes “read at least one page.” Any other question is shown as written. For yesterday, the line names the date, “0 of 4 on 20 December.”, and says “Today’s small step:”. The result line stays on screen until the owner taps “Next goal”.
+
 **Example for CHK-09:** “0 of 4 today. Still on track: one day like this does not change it. Tomorrow’s small step: read at least one page.”
 
 ## Status rules

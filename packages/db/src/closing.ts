@@ -28,7 +28,7 @@ export interface OwnerClock {
   eveningTime: string;
 }
 
-type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
+export type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
 
 /** Recomputes every `goal_days` row for one goal from its answers. */
 export async function rebuildGoal(
@@ -58,7 +58,7 @@ export async function closeDueDays(db: Db, now: Date, owner: OwnerClock): Promis
   }
 }
 
-async function lockGoal(tx: Tx, goalId: string): Promise<void> {
+export async function lockGoal(tx: Tx, goalId: string): Promise<void> {
   await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${goalId}))`);
 }
 

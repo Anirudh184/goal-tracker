@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { closesAt, dayNumber, defaultEndDate, isOpen, todayInZone, trackingStart } from './dates.js';
+import { addDays, closesAt, dayNumber, isCalendarDate, defaultEndDate, isOpen, todayInZone, trackingStart } from './dates.js';
 
 const TZ = 'Asia/Kolkata';
 const EVENING = '23:00';
@@ -100,5 +100,21 @@ describe('closesAt (NTF-02)', () => {
     const closes = closesAt('2026-12-20', TZ, EVENING);
     expect(isOpen('2026-12-20', new Date(closes.getTime() - 1), TZ, EVENING)).toBe(true);
     expect(isOpen('2026-12-20', closes, TZ, EVENING)).toBe(false);
+  });
+});
+
+describe('addDays', () => {
+  it('moves across months and years', () => {
+    expect(addDays('2027-01-01', -1)).toBe('2026-12-31');
+    expect(addDays('2027-02-28', 1)).toBe('2027-03-01');
+  });
+});
+
+describe('isCalendarDate', () => {
+  it('accepts real dates written YYYY-MM-DD only', () => {
+    expect(isCalendarDate('2028-02-29')).toBe(true);
+    for (const bad of ['2027-02-29', '2027-13-01', '2027-1-1', 'soon', '']) {
+      expect(isCalendarDate(bad)).toBe(false);
+    }
   });
 });

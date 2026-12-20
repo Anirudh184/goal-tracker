@@ -36,7 +36,7 @@ Body `{ "text": string, "source": "paste" | "file", "confirmDuplicate": boolean 
 Body `{ "confirm": true }`. 204. One-way. 409 if already archived, 404 if there is no such goal, 400 without the confirmation.
 
 ### `PUT /api/check-ins/{goal}/{date}/answers/{question}`
-Body `{ "value": boolean }`. Upserts one answer, then recalculates the goal from that date forward. 200 with `{ "score": { "good": number, "due": number }, "status": string, "statusChanged": boolean, "dayIsAnswered": boolean, "nextStep": string | null }`. 409 `{ "closed": true }` when the day has closed. Idempotent, latest tap wins (CHK-03, CHK-04, CHK-07, STA-04).
+Body `{ "value": boolean }`. Upserts one answer, then recalculates the goal from that date forward. 200 with `{ "score": { "good": number, "due": number }, "status": string, "previousStatus": string, "statusChanged": boolean, "dayIsAnswered": boolean, "nextStep": string | null }`. 409 `{ "closed": true }` when the day has closed. 404 when the goal or question is not due on that date. Idempotent, latest tap wins (CHK-03, CHK-04, CHK-07, STA-04).
 
 ### `GET /api/check-in?date=YYYY-MM-DD`
 The goals due on that date with their due questions, saved answers and whether the date is open. Used by the check-in page.

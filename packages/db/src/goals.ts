@@ -3,7 +3,7 @@ import { trackingStart } from '@goal-tracker/core';
 import type { NormalisedGoal } from '@goal-tracker/goal-format';
 import { and, asc, eq, sql } from 'drizzle-orm';
 import type { Db } from './client.js';
-import { rebuildLocked } from './closing.js';
+import { rebuildLocked, type Tx } from './closing.js';
 import { actions, goalImports, goals, questions, users } from './schema.js';
 
 export type Goal = typeof goals.$inferSelect;
@@ -89,7 +89,7 @@ export async function listActiveGoals(db: Db): Promise<Goal[]> {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export async function getGoal(db: Db, id: string): Promise<Goal | null> {
+export async function getGoal(db: Db | Tx, id: string): Promise<Goal | null> {
   if (!UUID.test(id)) return null;
   const [goal] = await db.select().from(goals).where(eq(goals.id, id));
   return goal ?? null;
