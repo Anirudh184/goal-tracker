@@ -324,6 +324,13 @@ The home page answers “how am I doing?” in five seconds on a phone.
 | DSH-10 | A goal page shows its reason, identity line, obstacle plan, questions and edit controls | 2 |
 | DSH-11 | The goal page also shows a full calendar of days with answers, notes and changes made through Claude | 4 |
 
+**Dashboard details (release 1).**
+
+- Each row links to its goal page. Quiet “Add a goal” and “Settings” links sit below the rows. There is no menu or tab bar.
+- Before a goal’s first scored or closed day, the row shows the on-track colour, icon and word, with “New” where “for 12 days” would be.
+- “Not started” means the start date is after today. A goal that starts today but was added after the evening time shows “Day 1 of 91”, status New and no scored dots, until its first scheduled day.
+- A finished goal keeps its final status and dots. “Finished on 18 March” replaces “Day N of M”, and the way-back line is left out because no more days are scheduled.
+
 ## Notifications
 
 The phone gets one message per goal each morning and one reminder at night. Comeback goals get their own one-question reminder instead.

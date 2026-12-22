@@ -94,5 +94,17 @@ export const copy = {
     tomorrowStep: (step: string) => `Tomorrow's small step: ${step}`,
     todayStep: (step: string) => `Today's small step: ${step}`,
   },
+  daysInStatus: (days: number) => `for ${days} ${days === 1 ? 'day' : 'days'}`,
+  lastDays: 'Last 14 days',
+  dashboard: {
+    banner: "Today's check-in is waiting",
+    emptyTitle: 'No goals yet',
+    emptyHow: 'Plan a goal in a chat with Claude, then paste the JSON it gives you.',
+    addFirst: 'Add your first goal',
+    addGoal: 'Add a goal',
+    settings: 'Settings',
+    startsOn: (date: string) => `Starts on ${date}`,
+    finishedOn: (date: string) => `Finished on ${date}`,
+  },
   dayOf: (day: number, of: number) => `Day ${day} of ${of}`,
 } as const;
