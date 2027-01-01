@@ -8,6 +8,10 @@ Never set `ALLOW_TEST_CLOCK` or `TEST_DATABASE_URL` on Railway. The first lets a
 
 All three live in one project: `web`, `worker` and a Postgres database. Both app services build from the repository root, so leave the root directory at the repository root.
 
+### Setting the commands
+
+A project token can read logs and set variables but cannot save service settings, so the build and start commands are given to the builder (Railpack) as variables instead: `RAILPACK_BUILD_CMD` and `RAILPACK_START_CMD`. They do the same job as the dashboard fields below. If you set the fields in the dashboard instead, remove the variables. Watch paths, the pre-deploy command and replicas are dashboard-only.
+
 ### web
 
 | Setting | Value |
@@ -45,6 +49,12 @@ All three live in one project: `web`, `worker` and a Postgres database. Both app
 | `DATABASE_URL` | Reference to the Postgres service's URL |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | The same three values as `web` |
 | `APP_URL` | The web service's public address with `https://`, no trailing slash. It builds the links inside reminders |
+
+## What is deployed now
+
+- The web service is named `goal-tracker` (not `web`) and the worker is `worker`. Postgres is the `Postgres` service. The public address is https://goal-tracker-production-3abf7f42.up.railway.app.
+- Migrations run at the start of the web service, because the pre-deploy command is a dashboard setting. `RAILPACK_START_CMD` on the web service is `pnpm --filter @goal-tracker/db db:migrate && pnpm --filter @goal-tracker/web start`. Migrations only add what is missing, so running them on every start is safe. Move this to a pre-deploy command in the dashboard if you prefer, and then drop the first half of the start command.
+- The worker needs `VAPID_SUBJECT` before it can run. It exits with `missing_config` until then.
 
 ## Migrations
 

@@ -121,3 +121,8 @@ These libraries are not in `docs/tech-stack.md`. The owner approved all three on
 Already counted as part of the listed tools, so not extra: `react` and `react-dom` (Next.js needs them), `drizzle-kit` (Drizzle's migration tool), `@tailwindcss/postcss` (Tailwind's build plugin).
 
 The plan does not use: a TypeScript runner, a Lighthouse package, an accessibility checker, a rate-limit library or a JWT library.
+
+## Checks on Railway (T097)
+
+- **Postgres version**: 15 or later. The `NULLS NOT DISTINCT` unique index in the first migration applied on Railway's database on 2027-01-01, and that syntax needs 15. The partial-index fallback in Decision 9 is not needed.
+- **Forwarded address**: not yet checked. It needs the password set on Railway first.
