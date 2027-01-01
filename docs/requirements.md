@@ -633,7 +633,7 @@ The Claude box and its link arrive in release 3. Everything else exists from rel
 | TEC-09 | Day closing is safe to run twice, and also runs when data is read, so a stopped worker never shows a wrong status | 1 |
 | TEC-10 | Each service builds from the repository root with its own filtered command. Watch paths include the service’s folder and `/packages/**`, because Railway sets only the service’s own folder on import ([Railway](https://docs.railway.com/deployments/monorepo)) | 1 |
 | TEC-11 | Database migrations run once per release before either service starts, and never break the version still running | 1 |
-| TEC-12 | Staging and production are separate Railway environments with their own database, password and keys | 1 |
+| TEC-12 | The app runs in one Railway environment, which is also where it is checked, with its own database, password and keys, not shared with any other project. There is no staging environment | 1 |
 | TEC-13 | The Claude connection is a remote MCP server inside `web` at `/mcp`, over HTTPS on port 443 | 3 |
 
 ### Repository layout

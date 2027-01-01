@@ -7,7 +7,7 @@ How to run and check release 1 once it is built. Nothing here runs today, becaus
 ## Prerequisites
 
 - Node 22 or later, pnpm, Docker.
-- Chrome on desktop for local checks. A real Android phone and the staging address for notification checks (Web Push to a phone needs HTTPS).
+- Chrome on desktop for local checks. A real Android phone and the Railway address for notification checks (Web Push to a phone needs HTTPS).
 
 ## Local
 
@@ -38,9 +38,9 @@ How to run and check release 1 once it is built. Nothing here runs today, becaus
 2. Set the password, sign in.
 3. Add a goal at `/goals/new` by pasting the example JSON from `docs/requirements.md`. Check the preview, then save. The row shows "Day 1 of 91" when added on 18 December 2026.
 4. Open `/check-in`, answer a goal, and check the result line and the dashboard row.
-5. On the staging address, finish `/setup` on the phone and press "Send test message".
+5. On the Railway address, finish `/setup` on the phone and press "Send test message".
 6. At the evening time the reminder arrives once. Answer all goals and check that no reminder arrives the next evening for them.
 
 ## Release checklist
 
-The release is done when every release 1 acceptance scenario in `docs/requirements.md` passes, the status and property tests pass, and the Lighthouse mobile run on staging shows the dashboard and check-in content within 2.5 seconds (QLT-04).
+The release is done when every release 1 acceptance scenario in `docs/requirements.md` passes, the status and property tests pass, and the Lighthouse mobile run on Railway shows the dashboard and check-in content within 2.5 seconds (QLT-04).

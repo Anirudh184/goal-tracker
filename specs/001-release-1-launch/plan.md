@@ -15,7 +15,7 @@ Approach: a pnpm workspace with two services. `web` (Next.js) serves pages and r
 **Primary Dependencies**: Next.js with the App Router, React, Drizzle (with `drizzle-kit`), Zod, Luxon, `web-push`, `bcryptjs`, Tailwind CSS. All from `docs/tech-stack.md`. Three unlisted additions approved by the owner: `pg`, ESLint with its TypeScript and Next plugins, and `@types/*` packages (see Complexity Tracking)
 **Storage**: Postgres on Railway with the `pgcrypto` extension, accessed only through `packages/db` (TEC-02). Dates as local calendar dates, moments in UTC (TEC-08)
 **Testing**: Vitest in every package, `fast-check` for the status properties, Playwright at phone size for the pages. Local Docker Postgres for database tests
-**Target Platform**: Railway (web and worker services, staging and production environments, TEC-12). Client is Chrome on Android as an installed web app
+**Target Platform**: Railway (web and worker services, one environment, TEC-12). Client is Chrome on Android as an installed web app
 **Project Type**: Web application and a background worker in one pnpm monorepo
 **Performance Goals**: Dashboard and check-in main content within 2.5 seconds in a mobile Lighthouse run with default settings (QLT-04). Reminder within one minute of its due time (NTF-03)
 **Constraints**: No AI call from the app (Constitution VI). The web app reads the time only through `now()` (`@goal-tracker/db/clock`), which honours a test override only when `ALLOW_TEST_CLOCK` is `true`. The worker passes the real time to `runPass(now)` and never reads an override (research.md, Decision 16). One signed-in session needed for every data request (QLT-03). Logs hold no secrets or personal text (QLT-11). Migrations never break the running version (TEC-11)
@@ -100,7 +100,7 @@ docs/
 | --- | --- | --- | --- |
 | web | `pnpm --filter @goal-tracker/web...` build and start | `/apps/web/**`, `/packages/**` | Single instance, because the wrong-password counter is in memory |
 | worker | `pnpm --filter @goal-tracker/worker...` build and start | `/apps/worker/**`, `/packages/**` | Always on, not Railway cron (TEC-05) |
-| Postgres | Railway database | | Separate in staging and production (TEC-12) |
+| Postgres | Railway database | | One database for the one environment (TEC-12) |
 
 Migrations run once per release as a pre-deploy step, before either service starts (TEC-11). Push to `main` deploys.
 
@@ -115,7 +115,7 @@ Each stage ends with its tests passing. Details become tasks in `/speckit-tasks`
 5. **Goals**: paste, preview, save, duplicate and fifth-goal warnings, archive. GOAL-01 to GOAL-08.
 6. **Check-in and dashboard**: answer requests, result line, banner, rows, dots. CHK-01 to CHK-11, DSH-01 to DSH-08, QLT-05, QLT-07, QLT-08.
 7. **Notifications**: service worker, subscription, setup page, test message, worker loop, claim and send. NTF-01 to NTF-06, TEC-05 to TEC-07.
-8. **Deploy and prove**: Railway environments, config, watch paths, staging check of the forwarded address, Lighthouse run, the phone walkthrough and every acceptance scenario. TEC-10, TEC-12, QLT-04.
+8. **Deploy and prove**: Railway environment, dashboard settings written in `docs/railway.md`, watch paths, check of the forwarded address on Railway, Lighthouse run, the phone walkthrough and every acceptance scenario. TEC-10, TEC-12, QLT-04.
 
 ## Complexity Tracking
 
@@ -130,6 +130,6 @@ No Constitution Check violations. These unlisted libraries were approved by the 
 ## Risks and checks
 
 - **TypeScript 7 support**: confirm before pinning (research.md). Fall back to the latest 6.x if a listed tool does not run on 7.
-- **Forwarded address** behind Railway for the wrong-password limit: confirm on staging before QLT-13 is called met.
-- **Postgres version** for the nulls-equal unique rule: confirm on staging (research.md, Decision 9).
+- **Forwarded address** behind Railway for the wrong-password limit: confirm on Railway before QLT-13 is called met.
+- **Postgres version** for the nulls-equal unique rule: confirm on Railway (research.md, Decision 9).
 - **No backups** (QLT-06 skipped): a lost database loses all answers. Noted in `docs/tech-stack.md`.

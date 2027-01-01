@@ -12,7 +12,7 @@ This file says which tools to use. `docs/requirements.md` says what to build. If
 | Reminder service | Plain Node process, always on, in `apps/worker` | TEC-01, TEC-05 |
 | Database | Postgres with the `pgcrypto` extension | TEC-02, QLT-12 |
 | Phone | Installable web app, tested in Chrome on Android | NTF-05 |
-| Hosting | Railway, with separate staging and production | TEC-12 |
+| Hosting | Railway, one environment | TEC-12 |
 
 Use the current stable version of each tool. Pin exact versions in the lockfile.
 
@@ -73,5 +73,5 @@ Keep real values out of the repository. Commit a `.env.example` with names only.
 ## Local development
 
 - Run Postgres in Docker (`docker-compose.yml`), or use a local Postgres 15 or later such as Homebrew's, separate from the Railway databases. Database tests create and drop their own temporary database on the server named by `TEST_DATABASE_URL`, and never touch other databases.
-- Web Push works on `localhost` in desktop Chrome. Testing on the phone needs the HTTPS staging address.
+- Web Push works on `localhost` in desktop Chrome. Testing on the phone needs the HTTPS address of the Railway app.
 - These commands must work from the repository root: `pnpm dev`, `pnpm test`, `pnpm lint`, `pnpm typecheck`, `pnpm db:migrate`.

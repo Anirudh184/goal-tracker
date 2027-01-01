@@ -22,7 +22,7 @@ Current stable versions on 2026-12-18, from the npm registry. The lockfile pins 
 - **TypeScript is pinned to 6.0.3, not 7.** The task T003 check found that typescript-eslint 8.76.0 (the latest) declares support for TypeScript `>=4.8.4 <6.1.0` only, and pnpm reported an unmet peer with 7.0.2. 6.0.3 is the latest 6.x. Revisit when typescript-eslint supports 7.
 - pnpm 12 refuses installs with unreviewed dependency build scripts. The only ones are esbuild's, and its binary arrives through optional platform packages, so they are denied in `pnpm-workspace.yaml` (`allowBuilds: esbuild: false`).
 - `drizzle-kit` pulls in two deprecated packages (`@esbuild-kit/*`). It is a dev-only tool, so this is accepted.
-- Railway's Postgres version is checked on staging. The notifications unique rule needs Postgres 15 or later (see Decision 9).
+- Railway's Postgres version is checked on Railway. The notifications unique rule needs Postgres 15 or later (see Decision 9).
 
 ## Decisions
 
@@ -59,7 +59,7 @@ Current stable versions on 2026-12-18, from the npm registry. The lockfile pins 
 
 ### 6. Wrong-password limit: in memory, per address
 - **Decision**: A `Map` in the single `web` instance counts wrong tries per address over 15 minutes. After five, the address is refused for 15 minutes, even with the right password (QLT-13). The address is read from the forwarded header (`docs/tech-stack.md`). A signed-in phone is never checked against the map.
-- **Verify on staging**: which entry of the forwarded header holds the real client address behind Railway's proxy. The plan assumes the first entry. A task confirms it with a real request and fixes the choice before any claim that QLT-13 is met.
+- **Verify on Railway**: which entry of the forwarded header holds the real client address behind Railway's proxy. The plan assumes the first entry. A task confirms it with a real request and fixes the choice before any claim that QLT-13 is met.
 - **Known limit**: the counter resets when `web` restarts. Accepted by `docs/tech-stack.md` (single instance).
 
 ### 7. Web Push through `web-push`, with a fixed tag
@@ -76,7 +76,7 @@ Current stable versions on 2026-12-18, from the npm registry. The lockfile pins 
 
 ### 9. Combined reminder row and the unique rule
 - **Decision**: `notifications` has a unique index on `(user_id, goal_id, kind, date)` created with `NULLS NOT DISTINCT`, so two rows with no goal on the same date collide (requirements note on the combined reminder). This needs Postgres 15 or later.
-- **If the hosted version is older than 15**: use a partial unique index for the rows with no goal. Decided only if the staging check fails.
+- **If the hosted version is older than 15**: use a partial unique index for the rows with no goal. Decided only if the check on Railway fails.
 
 ### 10. Closing days is safe to run twice and runs on read
 - **Decision**: `closeDueDays(now)` lives in `packages/db` and calls `packages/core`. It sets `closed_at` on check-ins whose day has passed the evening time and rewrites the `goal_days` rows from that date forward, in one transaction, with an advisory lock per goal. Running it twice gives the same rows. The worker calls it each pass, and the web data loaders call it before reading (TEC-09).
@@ -90,13 +90,13 @@ Current stable versions on 2026-12-18, from the npm registry. The lockfile pins 
 - **Decision**: React escapes all text. No `dangerouslySetInnerHTML` anywhere (QLT-07), enforced by a lint rule once linting is set up. A small logger writes an allowlist of fields (route, status, duration, error code). Request bodies, cookies, goal text, answers and subscription endpoints are never logged (QLT-11).
 
 ### 13. Performance and accessibility checks without new libraries
-- **QLT-04**: the dashboard and check-in are server-rendered with little client script, so content arrives with the first response. The 2.5 second check is run with Chrome's built-in Lighthouse on the staging address in mobile mode with default settings, and the numbers go in the release notes. No Lighthouse package is added.
+- **QLT-04**: the dashboard and check-in are server-rendered with little client script, so content arrives with the first response. The 2.5 second check is run with Chrome's built-in Lighthouse on the Railway address in mobile mode with default settings, and the numbers go in the release notes. No Lighthouse package is added.
 - **QLT-05**: Playwright at phone size checks that every button is at least 44 by 44 pixels and that status, dots and buttons have accessible names. Contrast is fixed by a small token table (text and background pairs) checked once in the plan's design tokens, since an automated checker is not in the tech stack.
 
 ### 14. Migrations and environments
 - **Decision**: `drizzle-kit generate` writes SQL migrations into `packages/db/migrations`. `pnpm db:migrate` applies them with Drizzle's migrator. On Railway the command runs as a pre-deploy step before either service starts (TEC-11). Migrations are additive only (add columns and tables, never drop or rename in the same release as the code that stops using them).
 - **First migration**: `CREATE EXTENSION IF NOT EXISTS pgcrypto`, all release 1 tables, and one `users` row with an empty password hash and the time zone `Asia/Kolkata`.
-- **Environments**: staging and production are separate Railway environments with their own database, password and keys (TEC-12). Each service has a config file with build and start commands from the repo root using `pnpm --filter`, and watch paths of the service folder plus `/packages/**` (TEC-10).
+- **Environments**: there is one Railway environment, with its own database, password and keys (TEC-12). It is also the only place the app is checked, so deploys go live at once and migrations are additive only. Each service's build and start commands (from the repo root, using `pnpm --filter`), watch paths (the service folder plus `/packages/**`) and pre-deploy command are set in the Railway dashboard and written down in `docs/railway.md`. No per-service config file is used, because Railway's own docs mark config-as-code as deprecated (owner's decision, 2027-01-01) (TEC-10).
 
 ### 15. Tests
 - **Decision**: Vitest in every package. Test-first order: `core` (status vectors, properties, dates), then `goal-format`, then `db` against a local Docker Postgres, then `notifications`, then Playwright for the pages. The five test vectors and five properties in "Status rules" are automated in `packages/core`, with the property tests over all 262,144 nine-day patterns using `fast-check` (the patterns can also be enumerated directly, since the space is finite; `fast-check` drives the shrinking and reports).
@@ -105,7 +105,7 @@ Current stable versions on 2026-12-18, from the npm registry. The lockfile pins 
 ### 16. Clock seam for tests
 - **Decision**: `packages/db/src/clock.ts` exports `now(override?)` and is exposed as `@goal-tracker/db/clock`, which imports nothing else, so the proxy can use it without the database driver. It returns the real time, and returns the override instant only when `ALLOW_TEST_CLOCK` is `true`. The web app passes the `x-test-now` request header to it, so each Playwright scenario sets its own moment. The worker pass is `runPass(now)`, so its tests pass any moment directly and the worker never reads an override. The session expiry, the wrong-password window and the proxy read the time through the same `now()`: the session and rate-limit functions take the moment as an argument, and only their callers read the clock.
 - **Rationale**: `packages/core` already takes "now" as an argument (Constitution III), but the web server's own code would read the real clock, and Playwright's clock only affects the browser. Without this, the dated acceptance scenarios (18 December 2026, 12:20 AM on the 21st, 11:30 PM, a phone last used 89 days ago) cannot run against the web app.
-- **Safety**: the variable is added to `docs/tech-stack.md` and is never set on Railway. A test shows the override is ignored when it is off, and the staging task checks it is unset.
+- **Safety**: the variable is added to `docs/tech-stack.md` and is never set on Railway. A test shows the override is ignored when it is off, and the deploy task checks it is unset.
 - **Alternatives**: a test-only route to set the time (one more unauthenticated-looking route to guard); faking the system time in the server process (affects every library).
 
 ## Approved additions

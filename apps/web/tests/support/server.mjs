@@ -1,5 +1,6 @@
 // Recreates the page-spec database, migrates it and starts the app on port 3100.
 import { spawn } from 'node:child_process';
+import { createWriteStream, mkdirSync } from 'node:fs';
 import { createDb } from '@goal-tracker/db';
 import { runMigrations } from '@goal-tracker/db/migrate';
 
@@ -14,6 +15,15 @@ await admin.pool.query(`CREATE DATABASE ${name}`);
 await admin.pool.end();
 await runMigrations(DATABASE_URL);
 
-const next = spawn('pnpm', ['exec', 'next', 'dev', '--port', '3100'], { stdio: 'inherit' });
+// Everything the app prints is also written to a file, so a spec can check that logs hold no secrets (QLT-11).
+mkdirSync('.test-logs', { recursive: true });
+const logFile = createWriteStream('.test-logs/web.log');
+const next = spawn('pnpm', ['exec', 'next', 'dev', '--port', '3100'], { stdio: ['inherit', 'pipe', 'pipe'] });
+for (const [stream, out] of [[next.stdout, process.stdout], [next.stderr, process.stderr]]) {
+  stream.on('data', (chunk) => {
+    out.write(chunk);
+    logFile.write(chunk);
+  });
+}
 next.on('exit', (code) => process.exit(code ?? 1));
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => next.kill(signal));
