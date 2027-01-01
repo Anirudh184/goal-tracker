@@ -191,26 +191,26 @@ description: "Task list for release 1 – Launch"
 
 ### Tests first
 
-- [ ] T075 [P] [US5] Write `packages/notifications/src/wording.test.ts`: "Two goals to answer. It takes about a minute." and its other counts, a fixed tag per kind, date and goal, an absolute link built from `APP_URL` as `/check-in?date=<date>`, no forbidden word [NTF-01, NTF-04, Constitution VII]
-- [ ] T076 [P] [US5] Write `packages/notifications/src/send.test.ts` with `web-push` mocked: high urgency, a 60-minute lifetime, the tag sent as the topic, a 404 or 410 result reported as expired [NTF-04, TEC-06]
-- [ ] T077 [P] [US5] Write `packages/db/src/notifications.test.ts`: the combined reminder is unique per date; claiming is atomic so two claimers get one; a claim older than two minutes can be retried; a row more than 60 minutes late is marked expired and not sent; an expired subscription is deleted [NTF-03, NTF-04, TEC-07]
-- [ ] T078 [P] [US5] Write `apps/worker/src/pass.test.ts` with Postgres, calling `runPass(now)` with chosen moments: closing runs before any message (NTF-02); no reminder when every goal is answered by 9 PM (NTF-01); a restart at 11 PM sends exactly one reminder (TEC-07); a send after an interruption replaces rather than duplicates (NTF-04); down for 30 minutes still sends, down for 90 minutes drops; a pass run at the due time sends in that same pass, so a message goes out within one minute [NTF-01, NTF-02, NTF-03, NTF-04, TEC-05, TEC-07]
-- [ ] T079 [P] [US5] Write `apps/web/tests/notifications.spec.ts` (Playwright): setup page steps in order, test message button, warning "didn't arrive" shown when no phone is connected or the last message did not arrive, and the check-in works fully with notifications blocked (moment set with `x-test-now`) [NTF-05, NTF-06, QLT-08]
+- [X] T075 [P] [US5] Write `packages/notifications/src/wording.test.ts`: "Two goals to answer. It takes about a minute." and its other counts, a fixed tag per kind, date and goal, an absolute link built from `APP_URL` as `/check-in?date=<date>`, no forbidden word [NTF-01, NTF-04, Constitution VII]
+- [X] T076 [P] [US5] Write `packages/notifications/src/send.test.ts` with `web-push` mocked: high urgency, a 60-minute lifetime, the tag sent as the topic, a 404 or 410 result reported as expired [NTF-04, TEC-06]
+- [X] T077 [P] [US5] Write `packages/db/src/notifications.test.ts`: the combined reminder is unique per date; claiming is atomic so two claimers get one; a claim older than two minutes can be retried; a row more than 60 minutes late is marked expired and not sent; an expired subscription is deleted [NTF-03, NTF-04, TEC-07]
+- [X] T078 [P] [US5] Write `apps/worker/src/pass.test.ts` with Postgres, calling `runPass(now)` with chosen moments: closing runs before any message (NTF-02); no reminder when every goal is answered by 9 PM (NTF-01); a restart at 11 PM sends exactly one reminder (TEC-07); a send after an interruption replaces rather than duplicates (NTF-04); down for 30 minutes still sends, down for 90 minutes drops; a pass run at the due time sends in that same pass, so a message goes out within one minute [NTF-01, NTF-02, NTF-03, NTF-04, TEC-05, TEC-07]
+- [X] T079 [P] [US5] Write `apps/web/tests/notifications.spec.ts` (Playwright): setup page steps in order, test message button, warning "didn't arrive" shown when no phone is connected or the last message did not arrive, and the check-in works fully with notifications blocked (moment set with `x-test-now`) [NTF-05, NTF-06, QLT-08]
 
 ### Implementation
 
-- [ ] T080 [US5] Implement `eveningWording` and `eveningLink(appUrl, date)` in `packages/notifications/src/wording.ts` until T075 passes [NTF-01, NTF-04]
-- [ ] T081 [US5] Implement `sendPush` in `packages/notifications/src/send.ts` with `web-push`: VAPID from the environment, `urgency: high`, `TTL: 3600`, topic from the tag, until T076 passes [TEC-06, NTF-04]
-- [ ] T082 [US5] Implement notification queries in `packages/db/src/notifications.ts`: `createDueEvening`, `claim`, `markSent`, `expireLate`, `removeSubscription`, until T077 passes [TEC-07, NTF-03]
-- [ ] T083 [US5] Implement subscription queries in `packages/db/src/subscriptions.ts` and `POST /api/push/subscriptions` in `apps/web/app/api/push/subscriptions/route.ts` (replaces a row with the same endpoint, never logs it) [NTF-05, QLT-11]
-- [ ] T084 [P] [US5] Create `apps/worker/src/logger.ts` with the same allowlist as the web logger and a test that endpoints and goal text never appear [QLT-11]
-- [ ] T085 [US5] Implement one worker pass `runPass(now)` in `apps/worker/src/pass.ts`: close days and rebuild scores, create due evening rows for goals due today that are not an answered day, claim, send with the link built from `APP_URL`, mark the result, re-reading answered state at send time, until T078 passes [NTF-01, NTF-02, NTF-03, TEC-05, TEC-07, TEC-09]
-- [ ] T086 [US5] Implement the always-on loop in `apps/worker/src/index.ts`: one pass each minute with `runPass(new Date())`, no overlapping passes, clean stop on SIGTERM [TEC-05]
-- [ ] T087 [US5] Write the service worker `apps/web/public/sw.js` by hand: show the notification with the payload's title and tag, and on tap open `/check-in?date=<date>` and focus an open window [TEC-06, CHK-06]
-- [ ] T088 [US5] Add `apps/web/public/manifest.webmanifest`, icons, and service worker registration in `apps/web/app/layout.tsx` so the app installs on Android [NTF-05]
-- [ ] T089 [US5] Create `apps/web/app/(signed-in)/setup/page.tsx` with the steps: install the app, allow notifications, exempt Chrome from battery saving, check Do Not Disturb, receive a test message [NTF-05]
-- [ ] T090 [US5] Extend `apps/web/app/(signed-in)/settings/page.tsx` with a "Send test message" button and the warnings when no phone is connected or the last message did not arrive, worded "didn't arrive" [NTF-06]
-- [ ] T091 [US5] Implement `POST /api/push/test` in `apps/web/app/api/push/test/route.ts`: sends to every subscription, 200 with the count, 409 `{ reason: "no_phone" }` [NTF-05, NTF-06]
+- [X] T080 [US5] Implement `eveningWording` and `eveningLink(appUrl, date)` in `packages/notifications/src/wording.ts` until T075 passes [NTF-01, NTF-04]
+- [X] T081 [US5] Implement `sendPush` in `packages/notifications/src/send.ts` with `web-push`: VAPID from the environment, `urgency: high`, `TTL: 3600`, topic from the tag, until T076 passes [TEC-06, NTF-04]
+- [X] T082 [US5] Implement notification queries in `packages/db/src/notifications.ts`: `createDueEvening`, `claim`, `markSent`, `expireLate`, `removeSubscription`, until T077 passes [TEC-07, NTF-03]
+- [X] T083 [US5] Implement subscription queries in `packages/db/src/subscriptions.ts` and `POST /api/push/subscriptions` in `apps/web/app/api/push/subscriptions/route.ts` (replaces a row with the same endpoint, never logs it) [NTF-05, QLT-11]
+- [X] T084 [P] [US5] Create `apps/worker/src/logger.ts` with the same allowlist as the web logger and a test that endpoints and goal text never appear [QLT-11]
+- [X] T085 [US5] Implement one worker pass `runPass(now)` in `apps/worker/src/pass.ts`: close days and rebuild scores, create due evening rows for goals due today that are not an answered day, claim, send with the link built from `APP_URL`, mark the result, re-reading answered state at send time, until T078 passes [NTF-01, NTF-02, NTF-03, TEC-05, TEC-07, TEC-09]
+- [X] T086 [US5] Implement the always-on loop in `apps/worker/src/index.ts`: one pass each minute with `runPass(new Date())`, no overlapping passes, clean stop on SIGTERM [TEC-05]
+- [X] T087 [US5] Write the service worker `apps/web/public/sw.js` by hand: show the notification with the payload's title and tag, and on tap open `/check-in?date=<date>` and focus an open window [TEC-06, CHK-06]
+- [X] T088 [US5] Add `apps/web/public/manifest.webmanifest`, icons, and service worker registration in `apps/web/app/layout.tsx` so the app installs on Android [NTF-05]
+- [X] T089 [US5] Create `apps/web/app/(signed-in)/setup/page.tsx` with the steps: install the app, allow notifications, exempt Chrome from battery saving, check Do Not Disturb, receive a test message [NTF-05]
+- [X] T090 [US5] Extend `apps/web/app/(signed-in)/settings/page.tsx` with a "Send test message" button and the warnings when no phone is connected or the last message did not arrive, worded "didn't arrive" [NTF-06]
+- [X] T091 [US5] Implement `POST /api/push/test` in `apps/web/app/api/push/test/route.ts`: sends to every subscription, 200 with the count, 409 `{ reason: "no_phone" }` [NTF-05, NTF-06]
 
 **Checkpoint**: All five stories work. Release 1 is complete except deployment and proof.
 

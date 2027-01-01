@@ -352,6 +352,12 @@ The phone gets one message per goal each morning and one reminder at night. Come
 
 In release 1, tapping the evening reminder opens the check-in as set out in CHK-06.
 
+**Message wording (release 1).**
+
+- Evening reminder: “One goal to answer. It takes about a minute.”, “Two goals to answer. …” up to nine with the count spelled out, and “10 goals to answer. …” from ten. Goals already answered are not counted.
+- Test message: title “Test message”, body “If you can read this, reminders will reach you.” Tapping it opens the dashboard.
+- App icon: a white tick on the on-track green (#166534), as PNG files at 192 and 512 pixels.
+
 ### Message order and samples
 
 The “small step” is a 10-minute action from the goal’s list, taken in turn. If there is none, it is the minimum question. The good-days sentence is left out whenever BAD-08 hides it.

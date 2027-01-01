@@ -94,6 +94,39 @@ export const copy = {
     tomorrowStep: (step: string) => `Tomorrow's small step: ${step}`,
     todayStep: (step: string) => `Today's small step: ${step}`,
   },
+  setup: {
+    title: 'Set up reminders',
+    steps: {
+      install: {
+        title: 'Install the app',
+        text: 'In Chrome, open the menu and choose Add to Home screen (or Install app). Then open the app from your home screen.',
+      },
+      allow: {
+        title: 'Allow notifications',
+        text: 'Tap the button and choose Allow when Chrome asks.',
+      },
+      battery: {
+        title: 'Let Chrome run in the background',
+        text: 'In Android settings, open Apps, then Chrome, then Battery, and choose Unrestricted. Otherwise reminders can wait until you pick up the phone.',
+      },
+      dnd: {
+        title: 'Check Do Not Disturb',
+        text: 'Make sure Do Not Disturb is off in the evening, or lets Chrome through.',
+      },
+      test: {
+        title: 'Send a test message',
+        text: 'Tap the button. A message should reach your phone within a minute.',
+      },
+    },
+    allowButton: 'Allow notifications',
+    allowed: 'Notifications are on for this phone.',
+    denied: 'Notifications are blocked. Allow them in Chrome settings for this site, then tap the button again.',
+    unsupported: "This browser can't receive reminders. Open the app in Chrome on your phone.",
+    notConfigured: "Reminders aren't set up on this server yet.",
+    unreachable: "Couldn't reach the app. Check your connection and try again.",
+    testSent: 'Sent. Check your phone.',
+    link: 'Set up reminders',
+  },
   daysInStatus: (days: number) => `for ${days} ${days === 1 ? 'day' : 'days'}`,
   lastDays: 'Last 14 days',
   dashboard: {
