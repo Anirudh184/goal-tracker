@@ -143,6 +143,8 @@ A goal is planned outside the app, in a chat with Claude, and arrives as JSON. I
 
 If every question has `weekdays`, the goal is invalid, because no question can be the minimum.
 
+Every text field is trimmed before it is checked and saved, so a value that is only spaces counts as empty.
+
 ### Requirements
 
 | ID | Requirement | Release |
@@ -153,8 +155,8 @@ If every question has `weekdays`, the goal is invalid, because no question can b
 | GOAL-04 | Unknown fields are ignored and listed as a warning | 1 |
 | GOAL-05 | Before saving, a read-only preview shows every value with defaults filled in and the minimum question marked | 1 |
 | GOAL-06 | If an active goal has the same title, compared after trimming and ignoring case, the app asks for confirmation before adding another | 1 |
-| GOAL-07 | Adding a fifth active goal shows a warning about focus but is allowed | 1 |
-| GOAL-08 | A goal can be archived. It leaves the dashboard and notifications, and its history is kept | 1 |
+| GOAL-07 | Adding a fifth active goal, or any later one, shows a warning about focus but is allowed | 1 |
+| GOAL-08 | A goal can be archived, after a confirmation. It leaves the dashboard and notifications, and its history is kept. In release 1 archiving cannot be undone | 1 |
 | GOAL-09 | Every field can be edited in the app, and a goal can be created from a blank form using the same checks | 2 |
 | GOAL-10 | Changes to questions, active days or good answers apply from today if today has no answers yet, otherwise from tomorrow. Earlier days keep their wording and score | 2 |
 | GOAL-11 | A goal can be paused, with an optional resume date, from today if today has no answers yet, otherwise from tomorrow | 2 |
@@ -190,6 +192,17 @@ These rules are for the Claude skill that plans goals. The skill is separate fro
 | CHK-09 | After each goal, a result line shows the score, the status and whether the status changed. If it was not a good day, it also shows the minimum question as tomorrow’s small step | 1 |
 | CHK-10 | One optional note of up to 200 characters can be added per goal per day | 2 |
 | CHK-11 | A day with no due goals shows “Nothing to answer today” and sends no reminder | 1 |
+
+**Result line (CHK-09).** The line starts with the score, “3 of 4 today.”, then says what happened to the status:
+
+| Case | Wording |
+| --- | --- |
+| Not a good day, still on track | “Still on track: one day like this does not change it.” |
+| Any other day with no change | “Still on track.”, “Still slipping.” or “Still off track.” |
+| Status moved up | “Moved up to on track.” or “Moved up to slipping.” |
+| Status moved down | “Now slipping.” or “Now off track.” |
+
+A day that was not good ends with “Tomorrow’s small step:” and the minimum question. A question that starts “Did you” loses those words and the “?”, so “Did you read at least one page?” becomes “read at least one page.” Any other question is shown as written. For yesterday, the line names the date, “0 of 4 on 20 December.”, and says “Today’s small step:”. The result line stays on screen until the owner taps “Next goal”.
 
 **Example for CHK-09:** “0 of 4 today. Still on track: one day like this does not change it. Tomorrow’s small step: read at least one page.”
 
@@ -311,6 +324,13 @@ The home page answers “how am I doing?” in five seconds on a phone.
 | DSH-10 | A goal page shows its reason, identity line, obstacle plan, questions and edit controls | 2 |
 | DSH-11 | The goal page also shows a full calendar of days with answers, notes and changes made through Claude | 4 |
 
+**Dashboard details (release 1).**
+
+- Each row links to its goal page. Quiet “Add a goal” and “Settings” links sit below the rows. There is no menu or tab bar.
+- Before a goal’s first scored or closed day, the row shows the on-track colour, icon and word, with “New” where “for 12 days” would be.
+- “Not started” means the start date is after today. A goal that starts today but was added after the evening time shows “Day 1 of 91”, status New and no scored dots, until its first scheduled day.
+- A finished goal keeps its final status and dots. “Finished on 18 March” replaces “Day N of M”, and the way-back line is left out because no more days are scheduled.
+
 ## Notifications
 
 The phone gets one message per goal each morning and one reminder at night. Comeback goals get their own one-question reminder instead.
@@ -331,6 +351,12 @@ The phone gets one message per goal each morning and one reminder at night. Come
 | NTF-12 | A privacy setting replaces goal titles and questions with “You have a goal to check” and removes the answer buttons | 2 |
 
 In release 1, tapping the evening reminder opens the check-in as set out in CHK-06.
+
+**Message wording (release 1).**
+
+- Evening reminder: “One goal to answer. It takes about a minute.”, “Two goals to answer. …” up to nine with the count spelled out, and “10 goals to answer. …” from ten. Goals already answered are not counted.
+- Test message: title “Test message”, body “If you can read this, reminders will reach you.” Tapping it opens the dashboard.
+- App icon: a white tick on the on-track green (#166534), as PNG files at 192 and 512 pixels.
 
 ### Message order and samples
 
@@ -607,7 +633,7 @@ The Claude box and its link arrive in release 3. Everything else exists from rel
 | TEC-09 | Day closing is safe to run twice, and also runs when data is read, so a stopped worker never shows a wrong status | 1 |
 | TEC-10 | Each service builds from the repository root with its own filtered command. Watch paths include the service’s folder and `/packages/**`, because Railway sets only the service’s own folder on import ([Railway](https://docs.railway.com/deployments/monorepo)) | 1 |
 | TEC-11 | Database migrations run once per release before either service starts, and never break the version still running | 1 |
-| TEC-12 | Staging and production are separate Railway environments with their own database, password and keys | 1 |
+| TEC-12 | The app runs in one Railway environment, which is also where it is checked, with its own database, password and keys, not shared with any other project. There is no staging environment | 1 |
 | TEC-13 | The Claude connection is a remote MCP server inside `web` at `/mcp`, over HTTPS on port 443 | 3 |
 
 ### Repository layout

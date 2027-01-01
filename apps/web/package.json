@@ -2,5 +2,29 @@
   "name": "@goal-tracker/web",
   "version": "0.0.0",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "@goal-tracker/core": "workspace:*",
+    "@goal-tracker/db": "workspace:*",
+    "@goal-tracker/goal-format": "workspace:*",
+    "@goal-tracker/notifications": "workspace:*",
+    "bcryptjs": "3.0.3",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@tailwindcss/postcss": "4.3.5",
+    "tailwindcss": "4.3.5"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "e2e": "tsc -b ../../tsconfig.json && playwright test"
+  }
 }

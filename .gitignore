@@ -6,3 +6,11 @@ dist/
 !.env.example
 *.log
 .DS_Store
+*.tsbuildinfo
+next-env.d.ts
+coverage/
+playwright-report/
+test-results/
+.idea/
+.vscode/
+.test-logs/

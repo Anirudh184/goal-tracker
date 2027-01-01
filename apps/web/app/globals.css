@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+/* Colours match src/ui/tokens.ts. A test keeps the two in step (QLT-05). */
+@theme {
+  --color-page: #ffffff;
+  --color-page-text: #111827;
+  --color-muted-text: #4b5563;
+  --color-link: #1d4ed8;
+  --color-on-track-bg: #dcfce7;
+  --color-on-track-text: #14532d;
+  --color-slipping-bg: #fef9c3;
+  --color-slipping-text: #713f12;
+  --color-off-track-bg: #fee2e2;
+  --color-off-track-text: #7f1d1d;
+  --color-yes-bg: #166534;
+  --color-no-bg: #374151;
+  --color-on-button: #ffffff;
+}
+
+body {
+  background: var(--color-page);
+  color: var(--color-page-text);
+}
+
+/* Buttons and other tap targets are at least 44 by 44 pixels (QLT-05). */
+.tap-target {
+  min-height: 44px;
+  min-width: 44px;
+}
