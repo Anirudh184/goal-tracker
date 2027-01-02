@@ -53,3 +53,12 @@ export function verifySession(
   if (!same(signature, hmac(`${version}.${expires}.${fingerprint}`))) return null;
   return now.getTime() < Number(expires) ? { fingerprint } : null;
 }
+
+/**
+ * When a good cookie runs out, for the settings page (FR-012). Null for a cookie that is
+ * missing, altered, malformed or already out of date. Only the expiry is returned.
+ */
+export function sessionExpiry(cookie: string | undefined, now: Date): Date | null {
+  if (!verifySession(cookie, now)) return null;
+  return new Date(Number(cookie?.split('.')[1]));
+}

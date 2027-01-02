@@ -7,6 +7,7 @@ import {
   findDuplicateTitle,
   getGoal,
   listActiveGoals,
+  listCurrentQuestions,
   saveGoal,
 } from './goals.js';
 import { actions, goalDays, goalImports, goals, questions } from './schema.js';
@@ -122,5 +123,27 @@ describe('archiveGoal (GOAL-08)', () => {
     const none = '00000000-0000-0000-0000-000000000000';
     expect(await archiveGoal(test.db, none)).toBe('not_found');
     expect(await getGoal(test.db, none)).toBeNull();
+  });
+});
+
+// FR-013: the goal page lists the questions a goal asks now.
+describe('listCurrentQuestions', () => {
+  it('returns the questions in order with their good answer, minimum and weekdays', async () => {
+    const id = await save();
+    expect(await listCurrentQuestions(test.db, id)).toEqual([
+      { text: 'A?', goodAnswer: 'yes', isMinimum: true, weekdays: null },
+      { text: 'B?', goodAnswer: 'no', isMinimum: false, weekdays: ['mon'] },
+    ]);
+  });
+
+  it('leaves out a question that has been closed', async () => {
+    const id = await save();
+    await test.db.update(questions).set({ activeTo: '2026-12-20' }).where(eq(questions.text, 'B?'));
+    expect((await listCurrentQuestions(test.db, id)).map((q) => q.text)).toEqual(['A?']);
+  });
+
+  it('is empty for a goal that does not exist or an id that is not one', async () => {
+    expect(await listCurrentQuestions(test.db, '00000000-0000-0000-0000-000000000000')).toEqual([]);
+    expect(await listCurrentQuestions(test.db, 'nope')).toEqual([]);
   });
 });

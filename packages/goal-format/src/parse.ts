@@ -36,8 +36,17 @@ export interface NormalisedGoal {
   actions: { text: string; minutes: 10 | 30 | 60 }[];
 }
 
+/** A value the goal did not give, so the app filled it in (GOAL-05). */
+export type DefaultedField =
+  | 'start_date'
+  | 'end_date'
+  | 'active_days'
+  | 'why'
+  | 'identity'
+  | 'obstacle_plan';
+
 export type ParseResult =
-  | { ok: true; goal: NormalisedGoal; warnings: string[] }
+  | { ok: true; goal: NormalisedGoal; warnings: string[]; defaulted: DefaultedField[] }
   | { ok: false; errors: FormatError[]; warnings: string[] };
 
 type Path = readonly PropertyKey[];
@@ -168,6 +177,7 @@ export function parseGoal(json: unknown, ctx: { today: string }): ParseResult {
   return {
     ok: true,
     warnings,
+    defaulted: defaultedFields(json),
     goal: {
       title: data.title,
       why: data.why,
@@ -186,4 +196,19 @@ export function parseGoal(json: unknown, ctx: { today: string }): ParseResult {
       actions: data.actions,
     },
   };
+}
+
+/** Which of the defaultable fields the goal left out. Text that is only spaces counts as left out. */
+function defaultedFields(json: Raw): DefaultedField[] {
+  const given = (field: string) => json[field] !== undefined;
+  const text = (field: string) => typeof json[field] === 'string' && json[field].trim() !== '';
+  const checks: [DefaultedField, boolean][] = [
+    ['start_date', given('start_date')],
+    ['end_date', given('end_date')],
+    ['active_days', given('active_days')],
+    ['why', text('why')],
+    ['identity', text('identity')],
+    ['obstacle_plan', text('obstacle_plan')],
+  ];
+  return checks.filter(([, present]) => !present).map(([field]) => field);
 }

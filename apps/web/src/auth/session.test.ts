@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { fingerprintOf, signSession, verifySession } from './session';
+import { fingerprintOf, sessionExpiry, signSession, verifySession } from './session';
 
 const DAY = 24 * 60 * 60 * 1000;
 const start = new Date('2026-12-18T17:30:00Z');
@@ -52,5 +52,23 @@ describe('session cookie (QLT-02, QLT-12)', () => {
     delete process.env.SESSION_SECRET;
     expect(() => signSession('x', start)).toThrow(/SESSION_SECRET/);
     expect(() => verifySession('v1.1.x.y', start)).toThrow(/SESSION_SECRET/);
+  });
+});
+
+describe('sessionExpiry (FR-012)', () => {
+  it('returns the moment a good cookie runs out, 90 days after it was issued', () => {
+    const cookie = signSession(fingerprintOf('hash-a'), start);
+    expect(sessionExpiry(cookie, start)).toEqual(later(90));
+    expect(sessionExpiry(cookie, later(30))).toEqual(later(90));
+  });
+
+  it('returns null for an expired, altered, empty or malformed cookie', () => {
+    const cookie = signSession(fingerprintOf('hash-a'), start);
+    expect(sessionExpiry(cookie, later(91))).toBeNull();
+    expect(sessionExpiry(cookie.slice(0, -2) + 'xx', start)).toBeNull();
+    const [version, , fingerprint, signature] = cookie.split('.');
+    expect(sessionExpiry([version, String(later(900).getTime()), fingerprint, signature].join('.'), start)).toBeNull();
+    expect(sessionExpiry(undefined, start)).toBeNull();
+    expect(sessionExpiry('not a cookie', start)).toBeNull();
   });
 });

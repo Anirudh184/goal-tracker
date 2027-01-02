@@ -1,26 +1,63 @@
 @import "tailwindcss";
 
-/* Colours match src/ui/tokens.ts. A test keeps the two in step (QLT-05). */
+/*
+ * The dark look of the designs (FR-002, FR-014). Colours match src/ui/tokens.ts. A test keeps
+ * the two in step (QLT-05). The older names (yes-bg, no-bg, on-button and the status pairs)
+ * still exist so pages not yet restyled keep working, and are removed when the last one moves.
+ */
 @theme {
-  --color-page: #ffffff;
-  --color-page-text: #111827;
-  --color-muted-text: #4b5563;
-  --color-link: #1d4ed8;
-  --color-on-track-bg: #dcfce7;
-  --color-on-track-text: #14532d;
-  --color-slipping-bg: #fef9c3;
-  --color-slipping-text: #713f12;
-  --color-off-track-bg: #fee2e2;
-  --color-off-track-text: #7f1d1d;
-  --color-yes-bg: #166534;
-  --color-no-bg: #374151;
-  --color-on-button: #ffffff;
-  --color-logo: #0f3d33;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-heading: var(--font-figtree), var(--font-inter), system-ui, sans-serif;
+
+  --color-page: #0b0d10;
+  --color-page-text: #e8ecf1;
+  --color-card: #14171c;
+  --color-card-border: #222731;
+  --color-card-text: #f2f5f8;
+  --color-secondary-text: #b4bcc7;
+  --color-muted-text: #8d97a5;
+  --color-chip-text: #c9d1db;
+  --color-link: #c9d1db;
+  --color-control: #6b7483;
+  --color-primary: #e8ecf1;
+  --color-on-primary: #0b0d10;
+  --color-disabled-bg: #1c2027;
+  --color-warning-bg: #1e1b12;
+  --color-warning-border: #4a3d14;
+  --color-logo-tile: #0f3d33;
+
+  --color-on-track-bg: #1a2f28;
+  --color-on-track-text: #4ade80;
+  --color-slipping-bg: #302b1d;
+  --color-slipping-text: #fbbf24;
+  --color-off-track-bg: #322720;
+  --color-off-track-text: #fb923c;
+
+  --color-dot-good: #4ade80;
+  --color-dot-not-good: #f59e6b;
+  --color-dot-none: #6b7483;
+  --color-dot-open: #c9d1db;
+  --color-dot-skip: #6b7483;
+
+  --color-yes-bg: #e8ecf1;
+  --color-no-bg: #e8ecf1;
+  --color-on-button: #0b0d10;
+  --color-logo: #f2f5f8;
+}
+
+html {
+  color-scheme: dark;
 }
 
 body {
   background: var(--color-page);
   color: var(--color-page-text);
+  font-family: var(--font-sans);
+}
+
+h1,
+h2 {
+  font-family: var(--font-heading);
 }
 
 /* Buttons and other tap targets are at least 44 by 44 pixels (QLT-05). */
