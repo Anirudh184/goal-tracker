@@ -134,13 +134,13 @@ description: "Task list for the screen designs"
 
 ### Tests for User Story 4 (write first, MUST fail)
 
-- [ ] T037 [US4] In `apps/web/tests/goals.spec.ts` add tests for the goal page: title, badge, "Day N of M", "Ends 18 March" and the progress bar; "Why", "Who I am" and "If things get in the way" shown only when set; the questions list with the "Minimum" chip, "Good answer: No" and weekday notes; no edit controls and no calendar on the page; an archived goal shows "Archived" and no buttons. Keep the archive confirmation test [FR-013, GOAL-08, DSH-04, DSH-10]
+- [X] T037 [US4] In `apps/web/tests/goals.spec.ts` add tests for the goal page: title, badge, "Day N of M", "Ends 18 March" and the progress bar; "Why", "Who I am" and "If things get in the way" shown only when set; the questions list with the "Minimum" chip, "Good answer: No" and weekday notes; no edit controls and no calendar on the page; an archived goal shows "Archived" and no buttons. Keep the archive confirmation test [FR-013, GOAL-08, DSH-04, DSH-10]
 
 ### Implementation for User Story 4
 
-- [ ] T038 [US4] Rebuild `apps/web/app/(signed-in)/goals/[id]/page.tsx`: back link, title, status badge, progress line and bar, the text card, the questions list from `listCurrentQuestions`, and Archive. The row data comes from `loadDashboard`'s rows (an archived goal has none, so it shows only its title and "Archived"). Keep `requireSession()` and `notFound()` [FR-013]
-- [ ] T039 [P] [US4] Restyle `apps/web/app/(signed-in)/goals/[id]/ArchiveButton.tsx` (secondary button, the confirmation card with "Archive goal" and "Keep it"). Keep the request and its wording [GOAL-08]
-- [ ] T040 [US4] Run `pnpm --filter @goal-tracker/web exec playwright test tests/goals.spec.ts tests/guard.spec.ts` and fix until green
+- [X] T038 [US4] Rebuild `apps/web/app/(signed-in)/goals/[id]/page.tsx`: back link, title, status badge, progress line and bar, the text card, the questions list from `listCurrentQuestions`, and Archive. The row data comes from `loadDashboard`'s rows (an archived goal has none, so it shows only its title and "Archived"). Keep `requireSession()` and `notFound()` [FR-013]
+- [X] T039 [P] [US4] Restyle `apps/web/app/(signed-in)/goals/[id]/ArchiveButton.tsx` (secondary button, the confirmation card with "Archive goal" and "Keep it"). Keep the request and its wording [GOAL-08]
+- [X] T040 [US4] Run `pnpm --filter @goal-tracker/web exec playwright test tests/goals.spec.ts tests/guard.spec.ts` and fix until green
 
 **Checkpoint**: All four stories work.
 

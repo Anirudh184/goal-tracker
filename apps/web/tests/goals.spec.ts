@@ -194,16 +194,75 @@ test('the fifth and sixth goals warn about focus and are still added (GOAL-07)',
   expect(await goalRows()).toHaveLength(6);
 });
 
+test('the goal page shows name, status, progress and the text the goal was written with (FR-013)', async ({
+  page,
+}) => {
+  await add(
+    page,
+    goalJson({
+      why: 'Sharper evenings',
+      identity: 'I am a reader',
+      obstacle_plan: 'Read one page in bed',
+      questions: [
+        { text: 'Did you read at least one page?', minimum: true },
+        { text: 'Scrolled in bed?', good_answer: 'no' },
+        { text: 'Picked tomorrow\'s time?', weekdays: ['mon', 'wed'] },
+      ],
+      active_days: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'],
+    }),
+  );
+  await openGoal(page, 'Read six books');
+  const main = shown(page);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Read six books');
+  await expect(page.getByRole('link', { name: 'Your goals' })).toHaveAttribute('href', '/');
+  await expect(main).toContainText('On track');
+  await expect(main).toContainText('Day 1 of 91');
+  await expect(main).toContainText('Ends 18 March');
+  await expect(main.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1');
+  await expect(main.getByRole('heading', { level: 2, name: 'Why' })).toBeVisible();
+  await expect(main).toContainText('Sharper evenings');
+  await expect(main.getByRole('heading', { level: 2, name: 'Who I am' })).toBeVisible();
+  await expect(main).toContainText('I am a reader');
+  await expect(main.getByRole('heading', { level: 2, name: 'If things get in the way' })).toBeVisible();
+  await expect(main).toContainText('Read one page in bed');
+
+  const list = main.getByRole('list', { name: 'Nightly questions' }).getByRole('listitem');
+  await expect(list).toHaveCount(3);
+  await expect(list.nth(0)).toContainText('Did you read at least one page?');
+  await expect(list.nth(0)).toContainText('Minimum');
+  await expect(list.nth(1)).toContainText('Good answer: No');
+  await expect(list.nth(2)).toContainText('Mon, Wed');
+  await expect(list.nth(2)).not.toContainText('Minimum');
+});
+
+test('a goal without a reason, identity or plan leaves those parts out (FR-013)', async ({ page }) => {
+  await add(page, goalJson());
+  await openGoal(page, 'Read six books');
+  const main = shown(page);
+  for (const name of ['Why', 'Who I am', 'If things get in the way']) {
+    await expect(main.getByRole('heading', { level: 2, name })).toHaveCount(0);
+  }
+});
+
+test('the goal page is read-only and has no calendar (FR-013, DSH-10, DSH-11)', async ({ page }) => {
+  await add(page, goalJson());
+  await openGoal(page, 'Read six books');
+  const main = shown(page);
+  await expect(main.locator('input, textarea, select, [contenteditable]')).toHaveCount(0);
+  await expect(main.getByRole('button')).toHaveText(['Archive goal']);
+  await expect(main).not.toContainText(/Last 4 weeks|Edit|Calendar/);
+});
+
 test('archive asks first, keeps history and offers no way back (GOAL-08)', async ({ page }) => {
   await add(page, goalJson());
   await openGoal(page, 'Read six books');
-  await page.getByRole('button', { name: 'Archive' }).click();
+  await page.getByRole('button', { name: 'Archive goal' }).click();
   await expect(shown(page)).toContainText('Archive "Read six books"?');
   await page.getByRole('button', { name: 'Keep it' }).click();
   expect((await goalRows())[0]?.state).toBe('active');
 
   const url = page.url();
-  await page.getByRole('button', { name: 'Archive' }).click();
+  await page.getByRole('button', { name: 'Archive goal' }).click();
   await page.getByRole('button', { name: 'Archive goal' }).click();
   await expect(page).toHaveURL('/');
   expect((await goalRows())[0]?.state).toBe('archived');
