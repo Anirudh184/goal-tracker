@@ -27,7 +27,7 @@ Body `{ "password": string }`. 200 sets the session cookie. 401 for a wrong pass
 Signs out this phone (QLT-02). 204.
 
 ### `POST /api/goals/preview`
-Body `{ "text": string }` (pasted text or file contents, at most 100 KB). 200 with `{ "ok": true, "goal": <normalised goal>, "warnings": [string], "duplicateOf": <goal id> | null, "activeGoalCount": number }`, or `{ "ok": false, "errors": [{ "field": string, "message": string }], "warnings": [string] }`. Saves nothing (GOAL-03, GOAL-05). `duplicateOf` and `activeGoalCount` drive the confirmations in GOAL-06 and GOAL-07.
+Body `{ "text": string }` (pasted text or file contents, at most 100 KB). 200 with `{ "ok": true, "goal": <normalised goal>, "warnings": [string], "duplicateOf": <goal id> | null, "activeGoalCount": number, "defaulted": [string], "today": "YYYY-MM-DD", "firstDay": "YYYY-MM-DD" }`, or `{ "ok": false, "errors": [{ "field": string, "message": string }], "warnings": [string] }`. Saves nothing (GOAL-03, GOAL-05). `duplicateOf` and `activeGoalCount` drive the confirmations in GOAL-06 and GOAL-07. `defaulted` names the fields the app filled in (`start_date`, `end_date`, `active_days`, `why`, `identity`, `obstacle_plan`), `today` is the owner's calendar date and `firstDay` is the first day that will be scored (added by feature 002, FR-011). Errors responses carry `today` too, and `firstDay: null`.
 
 ### `POST /api/goals`
 Body `{ "text": string, "source": "paste" | "file", "confirmDuplicate": boolean }`. Runs the same checks as preview. 201 with the new goal, or 422 with the same `errors`, or 409 with `duplicateOf` when a duplicate title is not confirmed. Stores the goal, its questions, its actions and the raw text.

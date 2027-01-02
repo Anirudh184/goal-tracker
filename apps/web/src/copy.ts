@@ -175,6 +175,7 @@ export const copy = {
     label: 'Goal from Claude',
     note: 'Chat text around it is fine. Only the goal is read.',
     chooseFile: 'Choose a .json file',
+    warning: 'Please note',
     preview: 'Preview',
     previewEyebrow: 'Check before adding',
     editJson: 'Edit the JSON',

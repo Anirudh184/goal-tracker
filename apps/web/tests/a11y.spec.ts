@@ -77,16 +77,16 @@ test('buttons are big enough and named on every page, and no page uses a forbidd
 
   // An invalid paste and a paste with an unknown field.
   await page.goto('/goals/new');
-  await page.getByLabel('Goal JSON').fill('{"version":1,"title":"","start_date":"nope","mystery":1}');
+  await page.getByLabel('Goal from Claude').fill('{"version":1,"title":"","start_date":"nope","mystery":1}');
   await page.getByRole('button', { name: 'Preview' }).click();
   await expect(page.locator('main')).toContainText('Fix these');
   await expectUsable(page, 'invalid paste');
   await expectKind(page, 'invalid paste');
   await page
-    .getByLabel('Goal JSON')
+    .getByLabel('Goal from Claude')
     .fill(JSON.stringify({ version: 1, title: 'Walk', mystery: 1, questions: [{ text: 'Did you walk?' }] }));
   await page.getByRole('button', { name: 'Preview' }).click();
-  await expect(page.locator('main')).toContainText('Please note');
+  await expect(page.locator('main')).toContainText('mystery is not a field');
   await expectUsable(page, 'unknown field');
   await expectKind(page, 'unknown field');
 });

@@ -115,3 +115,17 @@ test('the session cookie is protected, and Sign out ends it (QLT-02)', async ({ 
   await page.goto('/');
   await expect(page).toHaveURL('/login');
 });
+
+test('the sign-in page says what the app is, labels the field and tells how long a phone stays in (FR-012)', async ({
+  page,
+}) => {
+  await page.setExtraHTTPHeaders(at(START, '10.0.4.1'));
+  await page.goto('/login');
+  const main = page.locator('main');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Goal Tracker');
+  await expect(main).toContainText('A few questions each night. One bad day changes nothing.');
+  await expect(page.getByLabel('Password')).toBeVisible();
+  await expect(main).toContainText('This phone stays signed in for 90 days.');
+  const button = await page.getByRole('button', { name: 'Sign in' }).boundingBox();
+  expect(button!.height).toBeGreaterThanOrEqual(52);
+});

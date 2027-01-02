@@ -2,6 +2,7 @@
 
 import { useState, useSyncExternalStore, type FormEvent } from 'react';
 import { copy } from '../../src/copy';
+import { Button } from '../../src/ui/Button';
 
 const noSubscribe = () => () => {};
 
@@ -32,26 +33,26 @@ export function LoginForm() {
   }
 
   return (
-    <form method="post" onSubmit={submit} className="flex flex-col gap-3">
-      <label className="flex flex-col gap-1">
-        {copy.password}
+    <form method="post" onSubmit={submit} className="flex flex-col gap-4">
+      <div className="flex flex-col gap-2">
+        <label htmlFor="password" className="text-sm font-medium text-chip-text">
+          {copy.password}
+        </label>
         <input
+          id="password"
           type="password"
           autoComplete="current-password"
           required
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="tap-target rounded border border-muted-text px-3"
+          className="h-[52px] rounded-xl border border-control bg-card px-4 text-base text-page-text"
         />
-      </label>
-      <button
-        type="submit"
-        disabled={!ready || busy}
-        className="tap-target rounded bg-no-bg text-on-button"
-      >
+      </div>
+      <Button type="submit" disabled={!ready || busy}>
         {copy.signIn}
-      </button>
+      </Button>
       {message && <p role="alert">{message}</p>}
+      <p className="text-[13px] leading-[19px] text-muted-text">{copy.signInScreen.stayIn}</p>
     </form>
   );
 }

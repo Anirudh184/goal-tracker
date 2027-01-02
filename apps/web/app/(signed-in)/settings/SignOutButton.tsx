@@ -1,6 +1,7 @@
 'use client';
 
 import { copy } from '../../../src/copy';
+import { Button } from '../../../src/ui/Button';
 
 export function SignOutButton() {
   async function signOut() {
@@ -8,8 +9,8 @@ export function SignOutButton() {
     window.location.assign('/login');
   }
   return (
-    <button type="button" onClick={signOut} className="tap-target rounded bg-no-bg px-4 text-on-button">
+    <Button variant="secondary" onClick={signOut} className="!w-auto !min-h-11 px-4">
       {copy.signOut}
-    </button>
+    </Button>
   );
 }

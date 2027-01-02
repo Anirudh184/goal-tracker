@@ -22,10 +22,10 @@ const goalJson = (extra: object = {}) =>
 
 async function preview(page: Page, text: string) {
   await page.goto('/goals/new');
-  await page.getByLabel('Goal JSON').fill(text);
+  await page.getByLabel('Goal from Claude').fill(text);
   await page.getByRole('button', { name: 'Preview' }).click();
 }
-const save = (page: Page) => page.getByRole('button', { name: 'Save goal' });
+const save = (page: Page) => page.getByRole('button', { name: 'Add goal' });
 const shown = (page: Page) => page.locator('main');
 const goalRows = () =>
   database.rows<{ title: string; state: string; end_date: string; tracking_start: string }>(
@@ -43,19 +43,88 @@ async function openGoal(page: Page, title: string) {
   await expect(page).toHaveURL(GOAL_PAGE);
 }
 
-test('a preview shows every default and the minimum question, then saves', async ({ page }) => {
+test('the add page starts empty and offers the planner, the note and a file button (FR-010)', async ({ page }) => {
+  await page.goto('/goals/new');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Add a goal');
+  await expect(shown(page)).toContainText('Plan it in a Claude chat with the goal planner');
+  await expect(shown(page)).toContainText('Chat text around it is fine. Only the goal is read.');
+  await expect(page.getByLabel('Goal from Claude')).toHaveValue('');
+  await expect(page.getByRole('button', { name: 'Choose a .json file' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Your goals' })).toHaveAttribute('href', '/');
+});
+
+test('a preview shows every default, marked, and the minimum question, then saves (GOAL-05, FR-011)', async ({
+  page,
+}) => {
   await preview(page, goalJson());
-  await expect(shown(page)).toContainText('2026-12-18');
-  await expect(shown(page)).toContainText('2027-03-18');
-  await expect(shown(page)).toContainText('mon, tue, wed, thu, fri, sat, sun');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Read six books');
+  await expect(page.getByRole('link', { name: 'Edit the JSON' })).toBeVisible();
+  const starts = shown(page).locator('div', { has: page.getByText('Starts', { exact: true }) }).last();
+  await expect(starts).toContainText('Today, 18 December');
+  await expect(starts).not.toContainText('default');
+  const ends = shown(page).locator('div', { has: page.getByText('Ends', { exact: true }) }).last();
+  await expect(ends).toContainText('18 March');
+  await expect(ends).toContainText('default');
+  const days = shown(page).locator('div', { has: page.getByText('Asked on', { exact: true }) }).last();
+  await expect(days).toContainText('Every day');
+  await expect(days).toContainText('default');
   await expect(shown(page)).toContainText('Did you read?');
   await expect(shown(page)).toContainText('Minimum');
+  await expect(shown(page)).toContainText('Scoring starts tonight.');
   expect(await goalRows()).toEqual([]);
   await save(page).click();
-  await expect(page.getByRole('heading', { name: 'Read six books' })).toBeVisible();
+  await expect(page).toHaveURL(SAVED);
   expect(await goalRows()).toEqual([
     { title: 'Read six books', state: 'active', end_date: '2027-03-18', tracking_start: '2026-12-18' },
   ]);
+});
+
+test('the preview shows what was given without the default mark, and each value of the goal (GOAL-05)', async ({
+  page,
+}) => {
+  await preview(
+    page,
+    goalJson({
+      why: 'Sharper evenings',
+      identity: 'I am a reader',
+      obstacle_plan: 'Read one page',
+      start_date: '2026-12-18',
+      end_date: '2027-02-01',
+      active_days: ['mon', 'wed'],
+      target: { unit: 'books', start: 0, goal: 6 },
+      questions: [{ text: 'Did you read?' }, { text: 'Scrolled in bed?', good_answer: 'no', weekdays: ['mon'] }],
+      actions: [{ text: 'One page', minutes: 10 }],
+    }),
+  );
+  const text = shown(page);
+  await expect(text).toContainText('Sharper evenings');
+  await expect(text).toContainText('I am a reader');
+  await expect(text).toContainText('Read one page');
+  await expect(text).toContainText('1 February');
+  await expect(text).toContainText('Mon, Wed');
+  await expect(text).toContainText('0 to 6 books');
+  await expect(text).toContainText('Good answer: No');
+  await expect(text).toContainText('One page');
+  await expect(text).not.toContainText('default');
+});
+
+test('the preview says when scoring starts: tonight, the next day, or the start date (research.md B)', async ({
+  page,
+}) => {
+  await preview(page, goalJson({ start_date: '2027-01-04' }));
+  await expect(shown(page)).toContainText('Scoring starts on 4 January.');
+  await expect(shown(page)).toContainText('4 January');
+
+  await page.setExtraHTTPHeaders(at(NIGHT, address));
+  await preview(page, goalJson());
+  await expect(shown(page)).toContainText('Scoring starts on 19 December.');
+});
+
+test('a warning box lists unknown fields (GOAL-04)', async ({ page }) => {
+  await preview(page, goalJson({ mood: 'happy' }));
+  await expect(page.getByRole('status').filter({ hasText: 'mood' })).toContainText(
+    'mood is not a field, so it is ignored.',
+  );
 });
 
 test('errors are listed together and nothing is saved (GOAL-03)', async ({ page }) => {
@@ -71,13 +140,15 @@ test('a .json file in a code block with chat text and an unknown field (GOAL-01,
 }) => {
   await page.goto('/goals/new');
   const text = `Here you go:\n\`\`\`json\n${goalJson({ colour: 'red', start_date: '2026-09-01' })}\n\`\`\`\nEnjoy`;
+  // The file button enables once the page's script has loaded.
+  await expect(page.getByRole('button', { name: 'Choose a .json file' })).toBeEnabled();
   await page
-    .getByLabel('Or choose a .json file')
+    .locator('input[type=file]')
     .setInputFiles({ name: 'goal.json', mimeType: 'application/json', buffer: Buffer.from(text) });
-  await expect(page.getByLabel('Goal JSON')).toHaveValue(text);
+  await expect(page.getByLabel('Goal from Claude')).toHaveValue(text);
   await page.getByRole('button', { name: 'Preview' }).click();
   await expect(shown(page)).toContainText('colour is not a field, so it is ignored.');
-  await expect(shown(page)).toContainText('2027-03-18');
+  await expect(shown(page)).toContainText('18 March');
   await save(page).click();
   await expect(page).toHaveURL(SAVED);
   expect(await database.rows('SELECT source, raw_json FROM goal_imports')).toEqual([
