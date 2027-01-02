@@ -41,7 +41,7 @@ export function resetAll(): void {
   byAddress.clear();
 }
 
-/** The visitor's address from the forwarded header. Confirmed against Railway on staging. */
+/** The visitor's address from the forwarded header. Confirmed against Railway (T097, see research.md). */
 export function clientAddress(request: Request): string {
   return request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
 }

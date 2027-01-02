@@ -125,4 +125,4 @@ The plan does not use: a TypeScript runner, a Lighthouse package, an accessibili
 ## Checks on Railway (T097)
 
 - **Postgres version**: 15 or later. The `NULLS NOT DISTINCT` unique index in the first migration applied on Railway's database on 2027-01-01, and that syntax needs 15. The partial-index fallback in Decision 9 is not needed.
-- **Forwarded address**: not yet checked. It needs the password set on Railway first.
+- **Forwarded address**: the first entry of `x-forwarded-for` is the real client address, so `clientAddress` needs no change. On 2027-01-01 seven wrong passwords were sent to the live address, each with a different made-up `X-Forwarded-For` value. The sixth was refused with 429, so Railway overwrites any value the client sends and the first entry cannot be faked. A sign-in from a phone on mobile data then worked while this computer's address was locked out, so the limit is per visitor and not shared.
