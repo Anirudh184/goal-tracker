@@ -108,3 +108,16 @@ The repository has no screenshot comparison and none is added (no new library).
 
 - No scoring, status, date, reminder, table or route changes. The only database changes are two reads: the goal's current questions, and the last success time in `pushHealth`. No migration.
 - The existing 48 page specs and all unit tests keep their meaning. Only expected text and selectors change where the design changes wording (for example "Answer today" for the banner).
+
+
+## Lighthouse (T046)
+
+Deployed on 2027-01-02 (web deployment `4b1af8da`; worker unchanged). The owner closed this task as good on 2027-01-02. **No scores or load times were recorded**, so SC-002 has no measured figure on file. Run Lighthouse in mobile mode on the dashboard and the check-in later if a number is wanted.
+
+## Phone checks (T047)
+
+The owner closed this task as good on 2027-01-02: reinstall, icon, dark browser bar and splash, loader, saving a goal landing on the dashboard, and the three-goal check-in. **The check-in time was not recorded**, so SC-001 (under two minutes) rests on the owner's word and the taps-only spec, not on a logged time.
+
+## Acceptance (T045, T048)
+
+The owner accepted all eight screens on 2027-01-02, with no differences listed: sign-in, dashboard, check-in, check-in result, add a goal, preview, settings, goal page. One known small difference was offered for review and not asked to be changed: "Today, 18 December" on the preview's Starts card wraps to two lines, where the design's shorter "Today, 2 Jan" fits on one.
