@@ -4,7 +4,6 @@
  * Later tasks add to this file.
  */
 export const copy = {
-  appName: 'Goal tracker',
   loading: 'Loading…',
   noPasswordSet: 'No password set',
   password: 'Password',
@@ -38,35 +37,23 @@ export const copy = {
   },
   goals: {
     addTitle: 'Add a goal',
-    json: 'Goal JSON',
-    file: 'Or choose a .json file',
     preview: 'Preview',
-    previewTitle: 'Check before saving',
     errorsTitle: 'Fix these, then preview again',
-    warningsTitle: 'Please note',
-    save: 'Save goal',
     addAnyway: 'Add it anyway',
     duplicate: (title: string) => `You already have an active goal called "${title}".`,
     focus: (total: number) =>
       `This will be ${total} active goals. Fewer goals are easier to focus on.`,
     saveFailed: "Couldn't reach the app. Check your connection and try again.",
-    title: 'Title',
     why: 'Why',
     identity: 'Identity',
     obstaclePlan: 'Obstacle plan',
-    startDate: 'Start date',
-    endDate: 'End date',
-    activeDays: 'Active days',
     target: 'Target',
     targetValue: (unit: string, start: number, goal: number) => `${start} to ${goal} ${unit}`,
-    questions: 'Questions',
     goodAnswer: (answer: 'yes' | 'no') => `Good answer: ${answer === 'yes' ? 'Yes' : 'No'}`,
-    everyActiveDay: 'Every active day',
     minimum: 'Minimum',
     actions: 'Actions',
     minutes: (n: number) => `${n} minutes`,
     none: 'None',
-    archive: 'Archive',
     archiveConfirm: (title: string) =>
       `Archive "${title}"? It leaves the dashboard and reminders. Its history is kept. This can't be undone.`,
     archiveYes: 'Archive goal',
@@ -74,13 +61,8 @@ export const copy = {
     archived: 'Archived',
   },
   checkIn: {
-    today: 'Today',
-    yesterday: (date: string) => `Yesterday, ${date}`,
-    answerYesterday: 'Answer yesterday',
-    backToToday: 'Back to today',
     closed: 'That day has closed.',
     openToday: 'Open today',
-    nextGoal: 'Next goal',
     done: 'Done',
     changeAnswers: 'Change answers',
     notSaved: 'Not saved. Check your connection and tap again.',
@@ -133,16 +115,13 @@ export const copy = {
   dashboard: {
     emptyTitle: 'No goals yet',
     emptyHow: 'Plan a goal in a chat with Claude, then paste the JSON it gives you.',
-    cardOpen: (title: string) => `Open ${title}`,
     addFirst: 'Add your first goal',
     addGoal: 'Add a goal',
-    settings: 'Settings',
     startsOn: (date: string) => `Starts on ${date}`,
     finishedOn: (date: string) => `Finished on ${date}`,
   },
   dayOf: (day: number, of: number) => `Day ${day} of ${of}`,
-  // Words for the screen designs (feature 002). They sit next to the older strings, which stay in use
-  // until each screen moves over, and are removed when the last one has.
+  // Words for the screen designs (feature 002).
   brand: 'Goal Tracker',
   home: {
     title: 'Your goals',
@@ -159,7 +138,6 @@ export const copy = {
     backToToday: 'Back to today',
     nextGoal: 'Next goal',
     done: 'Done',
-    changeAnswers: 'Change answers',
     answeredToday: 'Today is answered',
     answeredYesterday: 'Yesterday is answered',
     changeUntilTomorrow: (time: string) => `You can change an answer until ${time} tomorrow.`,
@@ -175,7 +153,6 @@ export const copy = {
     label: 'Goal from Claude',
     note: 'Chat text around it is fine. Only the goal is read.',
     chooseFile: 'Choose a .json file',
-    warning: 'Please note',
     preview: 'Preview',
     previewEyebrow: 'Check before adding',
     editJson: 'Edit the JSON',
@@ -186,7 +163,6 @@ export const copy = {
     everyDay: 'Every day',
     isDefault: 'default',
     nightlyQuestions: 'Questions each night',
-    noticed: (field: string) => `One field wasn't recognised and will be ignored: ${field}`,
     today: (date: string) => `Today, ${date}`,
   },
   goalPage: {

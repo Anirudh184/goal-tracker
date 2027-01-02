@@ -79,7 +79,7 @@ apps/web/
 │       ├── settings/                  # Settings
 │       └── setup/                     # Restyled only (research.md, Decision 12)
 ├── public/manifest.webmanifest        # Background and theme colours
-├── scripts/screens.mjs                # Saves the eight screenshots (research.md, Decision 14)
+├── tests/screens.spec.ts              # Saves the eight screenshots when SCREENS=1 (research.md, Decision 14)
 ├── src/
 │   ├── copy.ts                        # All new words
 │   ├── format.ts                      # estimate, scoringStartText, lastMessageText, dateHeading (pure, tested first)
@@ -108,7 +108,7 @@ Each stage ends with its tests passing.
 6. **Sign in, add a goal, preview, save returns to the list**: FR-010, FR-011, FR-012.
 7. **Goal page** with `listCurrentQuestions`, and **Settings** with `sessionExpiry` and `lastSuccessAt`. FR-013.
 8. **Setup page and the unlisted messages** on the new tokens.
-9. **Prove**: the a11y spec over all eight screens, `screens.mjs` screenshots, Lighthouse on the dashboard and check-in, the timed three-goal run, the owner's side-by-side check.
+9. **Prove**: the a11y spec over all eight screens, `tests/screens.spec.ts` screenshots, Lighthouse on the dashboard and check-in, the timed three-goal run, the owner's side-by-side check.
 
 ## Complexity Tracking
 

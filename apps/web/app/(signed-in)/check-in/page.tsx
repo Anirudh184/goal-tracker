@@ -74,7 +74,11 @@ export default async function CheckInPage({
 
   return (
     <main className="mx-auto max-w-xl p-4 break-words">
-      {closed && <p role="status">{copy.checkIn.closed}</p>}
+      {closed && (
+        <p role="status" className="mb-3 rounded-xl border border-warning-border bg-warning-bg px-3.5 py-3 text-[13px] leading-[19px]">
+          {copy.checkIn.closed}
+        </p>
+      )}
 
       {state.goals.length === 0 && (
         <div className="flex flex-col gap-2 pt-10">

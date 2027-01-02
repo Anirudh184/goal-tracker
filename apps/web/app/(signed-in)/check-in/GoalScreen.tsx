@@ -65,7 +65,9 @@ export function GoalScreen(props: Props) {
   if (closed) {
     return (
       <div className="mt-4 flex flex-col items-start gap-2">
-        <p role="status">{copy.checkIn.closed}</p>
+        <p role="status" className="rounded-xl border border-warning-border bg-warning-bg px-3.5 py-3 text-[13px] leading-[19px]">
+          {copy.checkIn.closed}
+        </p>
         <Link href="/check-in" className="tap-target inline-flex items-center text-link underline">
           {copy.checkIn.openToday}
         </Link>
@@ -147,7 +149,11 @@ export function GoalScreen(props: Props) {
         ))}
       </div>
 
-      {notSaved && <p role="status">{copy.checkIn.notSaved}</p>}
+      {notSaved && (
+        <p role="status" className="rounded-xl border border-warning-border bg-warning-bg px-3.5 py-3 text-[13px] leading-[19px]">
+          {copy.checkIn.notSaved}
+        </p>
+      )}
       {view && (
         <ResultCard
           input={{ ...view, ...view.score, date, today }}

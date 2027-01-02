@@ -2,8 +2,7 @@
 
 /*
  * The dark look of the designs (FR-002, FR-014). Colours match src/ui/tokens.ts. A test keeps
- * the two in step (QLT-05). The older names (yes-bg, no-bg, on-button and the status pairs)
- * still exist so pages not yet restyled keep working, and are removed when the last one moves.
+ * the two in step (QLT-05).
  */
 @theme {
   --font-sans: var(--font-inter), system-ui, sans-serif;
@@ -40,9 +39,6 @@
   --color-dot-open: #c9d1db;
   --color-dot-skip: #6b7483;
 
-  --color-yes-bg: #e8ecf1;
-  --color-no-bg: #e8ecf1;
-  --color-on-button: #0b0d10;
   --color-logo: #f2f5f8;
 }
 

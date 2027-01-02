@@ -27,7 +27,7 @@ Expected: everything passes. The tokens test reports text at 4.5:1 or better and
 ## 3. Look at every screen
 
 ```sh
-node apps/web/scripts/screens.mjs           # saves one phone-size picture of each screen
+SCREENS=1 pnpm --filter @goal-tracker/web exec playwright test tests/screens.spec.ts   # saves one phone-size picture of each screen
 ```
 
 The pictures go to `specs/002-screen-designs/screens/`. Open each next to the same file in `specs/002-screen-designs/design/` (or on the design canvas) and check:
