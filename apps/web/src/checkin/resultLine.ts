@@ -29,7 +29,16 @@ export function smallStep(question: string): string {
   return rest ? `${rest.replace(/\.+$/, '')}.` : question;
 }
 
-export function resultLine(input: ResultInput): string {
+export interface ResultParts {
+  score: string;
+  /** "Still on track.", "Moved up to slipping." and so on. */
+  change: string;
+  /** "Tomorrow's small step: ..." after a day that was not good, else null. */
+  step: string | null;
+}
+
+/** The result line in its parts, so a card can lay them out (CHK-09). */
+export function resultParts(input: ResultInput): ResultParts {
   const { good, due, status, previousStatus, nextStep, date, today } = input;
   const past = date < today;
   const label = copy.status[status].toLowerCase();
@@ -41,7 +50,14 @@ export function resultLine(input: ResultInput): string {
   else if (nextStep !== null && status === 'on_track') change = words.oneBadDay;
   else change = words.still(label);
 
-  const parts = [past ? words.scoreOn(good, due, dayMonth(date)) : words.scoreToday(good, due), change];
-  if (nextStep !== null) parts.push(past ? words.todayStep(nextStep) : words.tomorrowStep(nextStep));
-  return parts.join(' ');
+  return {
+    score: past ? words.scoreOn(good, due, dayMonth(date)) : words.scoreToday(good, due),
+    change,
+    step: nextStep === null ? null : past ? words.todayStep(nextStep) : words.tomorrowStep(nextStep),
+  };
+}
+
+export function resultLine(input: ResultInput): string {
+  const { score, change, step } = resultParts(input);
+  return [score, change, step].filter((part) => part !== null).join(' ');
 }

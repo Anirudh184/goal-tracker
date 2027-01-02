@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { copy } from '../../../src/copy';
+import { Button } from '../../../src/ui/Button';
 
 function toBytes(base64url: string): Uint8Array<ArrayBuffer> {
   const padded = base64url.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(base64url.length / 4) * 4, '=');
@@ -38,10 +39,8 @@ export function AllowNotifications({ publicKey }: { publicKey: string }) {
 
   return (
     <>
-      <button type="button" onClick={allow} className="tap-target rounded bg-yes-bg px-4 py-2 font-semibold text-on-button">
-        {copy.setup.allowButton}
-      </button>
-      <p role="status" className="mt-2">
+      <Button onClick={allow}>{copy.setup.allowButton}</Button>
+      <p role="status" className="text-[13px] leading-[19px] text-secondary-text empty:hidden">
         {message}
       </p>
     </>

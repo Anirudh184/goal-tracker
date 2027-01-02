@@ -1,5 +1,5 @@
 /** Phone connections (NTF-05, NTF-06). Endpoints and keys are never logged (QLT-11). */
-import { asc, eq, sql } from 'drizzle-orm';
+import { asc, eq, max, sql } from 'drizzle-orm';
 import type { Db } from './client.js';
 import { pushSubscriptions, users } from './schema.js';
 
@@ -36,6 +36,8 @@ export interface PushHealth {
   phones: number;
   /** The last attempt to a phone failed and nothing has worked since. */
   didNotArrive: boolean;
+  /** When a message last reached any phone, or null if none has (settings page). */
+  lastSuccessAt: Date | null;
 }
 
 export async function pushHealth(db: Db): Promise<PushHealth> {
@@ -44,7 +46,12 @@ export async function pushHealth(db: Db): Promise<PushHealth> {
       phones: sql<number>`count(*)::int`,
       bad: sql<number>`count(*) filter (where ${pushSubscriptions.lastFailureAt} is not null
         and (${pushSubscriptions.lastSuccessAt} is null or ${pushSubscriptions.lastFailureAt} > ${pushSubscriptions.lastSuccessAt}))::int`,
+      lastSuccessAt: max(pushSubscriptions.lastSuccessAt),
     })
     .from(pushSubscriptions);
-  return { phones: row?.phones ?? 0, didNotArrive: (row?.bad ?? 0) > 0 };
+  return {
+    phones: row?.phones ?? 0,
+    didNotArrive: (row?.bad ?? 0) > 0,
+    lastSuccessAt: row?.lastSuccessAt ?? null,
+  };
 }

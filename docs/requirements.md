@@ -214,7 +214,7 @@ Status is calculated per goal from its daily scores, oldest first. The algorithm
 | --- | --- | --- |
 | On track | Green | Two-thirds or more |
 | Slipping | Yellow | One-third or more, below two-thirds |
-| Off track | Red | Below one-third |
+| Off track | Orange | Below one-third |
 
 ### Algorithm
 
@@ -321,8 +321,8 @@ The home page answers “how am I doing?” in five seconds on a phone.
 | DSH-07 | With no goals, the page shows how to add the first one | 1 |
 | DSH-08 | A goal that has not started shows “Starts on 4 January”, and one past its end date shows “Finished on 18 March” | 1 |
 | DSH-09 | Goals can be reordered. Paused and archived goals are in a separate list | 2 |
-| DSH-10 | A goal page shows its reason, identity line, obstacle plan, questions and edit controls | 2 |
-| DSH-11 | The goal page also shows a full calendar of days with answers, notes and changes made through Claude | 4 |
+| DSH-10 | A goal page shows its reason, identity line, obstacle plan, questions and edit controls. Feature 002 shows everything but the edit controls, read-only, in release 1 | 2 |
+| DSH-11 | The goal page also shows a full calendar of days with answers, notes and changes made through Claude. Feature 002 does not build this | 4 |
 
 **Dashboard details (release 1).**
 

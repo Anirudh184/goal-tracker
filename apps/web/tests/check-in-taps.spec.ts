@@ -22,11 +22,12 @@ test('three goals of four questions are done with taps only', async ({ page }) =
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
     await expect(page.locator('input, textarea, select, [contenteditable]')).toHaveCount(0);
     for (const question of questions) await tap(page, question, 'Yes');
-    for (const button of await page.locator('main button').all()) {
+    for (const button of await page.locator('main button, main a').all()) {
       const box = await button.boundingBox();
       expect(box!.height).toBeGreaterThanOrEqual(44);
       expect(box!.width).toBeGreaterThanOrEqual(44);
     }
+    await expect(page.locator('main')).toContainText(`Goal ${index + 1} of 3`);
     await expect(page.locator('main')).toContainText('4 of 4 today.');
     await page.getByRole('link', { name: index < 2 ? 'Next goal' : 'Done' }).click();
   }

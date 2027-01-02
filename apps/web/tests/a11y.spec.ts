@@ -77,16 +77,16 @@ test('buttons are big enough and named on every page, and no page uses a forbidd
 
   // An invalid paste and a paste with an unknown field.
   await page.goto('/goals/new');
-  await page.getByLabel('Goal JSON').fill('{"version":1,"title":"","start_date":"nope","mystery":1}');
+  await page.getByLabel('Goal from Claude').fill('{"version":1,"title":"","start_date":"nope","mystery":1}');
   await page.getByRole('button', { name: 'Preview' }).click();
   await expect(page.locator('main')).toContainText('Fix these');
   await expectUsable(page, 'invalid paste');
   await expectKind(page, 'invalid paste');
   await page
-    .getByLabel('Goal JSON')
+    .getByLabel('Goal from Claude')
     .fill(JSON.stringify({ version: 1, title: 'Walk', mystery: 1, questions: [{ text: 'Did you walk?' }] }));
   await page.getByRole('button', { name: 'Preview' }).click();
-  await expect(page.locator('main')).toContainText('Please note');
+  await expect(page.locator('main')).toContainText('mystery is not a field');
   await expectUsable(page, 'unknown field');
   await expectKind(page, 'unknown field');
 });
@@ -100,4 +100,52 @@ test('status, dots and badges have text for screen readers (QLT-05)', async ({ p
   const dots = row.getByRole('list', { name: 'Last 14 days' }).getByRole('listitem');
   await expect(dots).toHaveCount(14);
   for (let i = 0; i < 14; i++) await expect(dots.nth(i)).toHaveText(/\d+ \w+: \w+/);
+});
+
+test('every screen in its main states is usable and kind, and asks nothing of another address (FR-003, FR-009, SC-003)', async ({
+  page,
+}) => {
+  const requested: string[] = [];
+  page.on('request', (request) => requested.push(request.url()));
+
+  const id = await addGoal(page, at(START, address), 'Read six books');
+  await page.goto('/');
+  await expectUsable(page, 'dashboard');
+  await expectKind(page, 'dashboard');
+  const origin = new URL(page.url()).origin;
+
+  await page.goto('/check-in');
+  await expectUsable(page, 'check-in');
+  await expectKind(page, 'check-in');
+
+  await answerAll(page, '2026-12-18', '20:00', true);
+  await page.goto('/check-in');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Today is answered');
+  await expectUsable(page, 'check-in result');
+  await expectKind(page, 'check-in result');
+
+  await page.goto('/goals/new');
+  await page
+    .getByLabel('Goal from Claude')
+    .fill(JSON.stringify({ version: 1, title: 'Walk', questions: [{ text: 'Did you walk?' }] }));
+  await page.getByRole('button', { name: 'Preview' }).click();
+  await expect(page.getByRole('button', { name: 'Add goal' })).toBeVisible();
+  await expectUsable(page, 'preview');
+  await expectKind(page, 'preview');
+
+  for (const path of [`/goals/${id}`, '/settings', '/setup']) {
+    await page.goto(path);
+    await expectUsable(page, path);
+    await expectKind(page, path);
+  }
+
+  await page.context().clearCookies();
+  await page.goto('/login');
+  await expect(page.getByLabel('Password')).toBeVisible();
+  await expectUsable(page, 'sign in');
+  await expectKind(page, 'sign in');
+
+  // Fonts and everything else come from the app itself (FR-009, Constitution VII).
+  const outside = requested.filter((url) => /^https?:/.test(url) && !url.startsWith(origin));
+  expect(outside).toEqual([]);
 });

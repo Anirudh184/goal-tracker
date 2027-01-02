@@ -1,7 +1,7 @@
 /** Goals: saving, listing and archiving (GOAL-01, GOAL-06, GOAL-07, GOAL-08). */
 import { trackingStart } from '@goal-tracker/core';
 import type { NormalisedGoal } from '@goal-tracker/goal-format';
-import { and, asc, eq, sql } from 'drizzle-orm';
+import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 import type { Db } from './client.js';
 import { rebuildLocked, type Tx } from './closing.js';
 import { actions, goalImports, goals, questions, users } from './schema.js';
@@ -108,4 +108,28 @@ export async function archiveGoal(
     .returning({ id: goals.id });
   if (changed.length > 0) return 'archived';
   return (await getGoal(db, id)) ? 'already_archived' : 'not_found';
+}
+
+export interface CurrentQuestion {
+  text: string;
+  goodAnswer: 'yes' | 'no';
+  isMinimum: boolean;
+  /** Null means every active day. */
+  weekdays: string[] | null;
+}
+
+/** The questions a goal asks now, in order. A closed question has an end date (FR-013). */
+export async function listCurrentQuestions(db: Db, goalId: string): Promise<CurrentQuestion[]> {
+  if (!UUID.test(goalId)) return [];
+  const rows = await db
+    .select({
+      text: questions.text,
+      goodAnswer: questions.goodAnswer,
+      isMinimum: questions.isMinimum,
+      weekdays: questions.weekdays,
+    })
+    .from(questions)
+    .where(and(eq(questions.goalId, goalId), isNull(questions.activeTo)))
+    .orderBy(asc(questions.position));
+  return rows;
 }

@@ -212,3 +212,43 @@ describe('unknown fields (GOAL-04)', () => {
     expect(result.warnings).toEqual(['colour is not a field, so it is ignored.']);
   });
 });
+
+// FR-011: the preview marks every value that was filled in (GOAL-05).
+describe('defaulted', () => {
+  it('is empty when every defaultable field is given', () => {
+    const result = ok({
+      ...base,
+      why: 'a',
+      identity: 'b',
+      obstacle_plan: 'c',
+      start_date: '2026-12-20',
+      end_date: '2027-03-01',
+      active_days: ['mon'],
+    });
+    expect(result.defaulted).toEqual([]);
+  });
+
+  it('lists every filled-in field of a minimal goal, in a fixed order', () => {
+    expect(ok(base).defaulted).toEqual([
+      'start_date',
+      'end_date',
+      'active_days',
+      'why',
+      'identity',
+      'obstacle_plan',
+    ]);
+  });
+
+  it('lists only the fields that were left out', () => {
+    expect(ok({ ...base, why: 'a', end_date: '2027-03-01' }).defaulted).toEqual([
+      'start_date',
+      'active_days',
+      'identity',
+      'obstacle_plan',
+    ]);
+  });
+
+  it('counts a text that is only spaces as left out', () => {
+    expect(ok({ ...base, why: '   ', identity: 'b', obstacle_plan: 'c', start_date: '2026-12-20', end_date: '2027-03-01', active_days: ['mon'] }).defaulted).toEqual(['why']);
+  });
+});

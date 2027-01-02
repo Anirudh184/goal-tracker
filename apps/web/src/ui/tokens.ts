@@ -1,6 +1,7 @@
 /**
  * Design tokens (QLT-05). The colours here are the same as in app/globals.css, and a test
- * keeps them in step. Every text and background pair must reach WCAG AA (4.5:1).
+ * keeps them in step. The look is dark only (FR-014). Every text and background pair must
+ * reach WCAG AA (4.5:1), and every graphic that carries meaning 3:1.
  */
 export const MIN_TAP_PX = 44;
 
@@ -10,16 +11,37 @@ export interface ColorPair {
   background: string;
 }
 
+export interface GraphicPair {
+  name: string;
+  colour: string;
+  background: string;
+}
+
+/** Text on its background. Each pair reaches WCAG AA, 4.5:1 (FR-003, QLT-05). */
 export const colorPairs: readonly ColorPair[] = [
-  { name: 'page', text: '#111827', background: '#ffffff' },
-  { name: 'muted', text: '#4b5563', background: '#ffffff' },
-  { name: 'link', text: '#1d4ed8', background: '#ffffff' },
-  { name: 'on track', text: '#14532d', background: '#dcfce7' },
-  { name: 'slipping', text: '#713f12', background: '#fef9c3' },
-  { name: 'off track', text: '#7f1d1d', background: '#fee2e2' },
-  { name: 'yes button', text: '#ffffff', background: '#166534' },
-  { name: 'no button', text: '#ffffff', background: '#374151' },
-  { name: 'logo name', text: '#0f3d33', background: '#ffffff' },
+  { name: 'page', text: '#e8ecf1', background: '#0b0d10' },
+  { name: 'card', text: '#f2f5f8', background: '#14171c' },
+  { name: 'secondary', text: '#b4bcc7', background: '#14171c' },
+  { name: 'muted', text: '#8d97a5', background: '#14171c' },
+  { name: 'chip', text: '#c9d1db', background: '#14171c' },
+  { name: 'link', text: '#c9d1db', background: '#0b0d10' },
+  { name: 'primary button', text: '#0b0d10', background: '#e8ecf1' },
+  { name: 'disabled button', text: '#8d97a5', background: '#1c2027' },
+  { name: 'on track', text: '#4ade80', background: '#1a2f28' },
+  { name: 'slipping', text: '#fbbf24', background: '#302b1d' },
+  { name: 'off track', text: '#fb923c', background: '#322720' },
+  { name: 'warning', text: '#e8ecf1', background: '#1e1b12' },
+  { name: 'logo name', text: '#f2f5f8', background: '#0b0d10' },
+];
+
+/** Graphics that carry meaning, on the card colour. Each reaches 3:1 (FR-003). */
+export const graphicPairs: readonly GraphicPair[] = [
+  { name: 'good dot', colour: '#4ade80', background: '#14171c' },
+  { name: 'not good diamond', colour: '#f59e6b', background: '#14171c' },
+  { name: 'not answered cross', colour: '#6b7483', background: '#14171c' },
+  { name: 'still open ring', colour: '#c9d1db', background: '#14171c' },
+  { name: 'not scheduled dash', colour: '#6b7483', background: '#14171c' },
+  { name: 'control border', colour: '#6b7483', background: '#14171c' },
 ];
 
 function channel(value: number): number {

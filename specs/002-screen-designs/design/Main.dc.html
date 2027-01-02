@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Figtree:wght@700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0D10}
+a{color:#C9D1DB}a:hover{color:#FFFFFF}
+.dot{width:14px;height:14px;display:flex;align-items:center;justify-content:center}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0B0D10; color: #E8ECF1; font-family: Inter, system-ui, sans-serif; padding: 16px 16px 24px; display: flex; flex-direction: column; gap: 16px; overflow: hidden">
+  <header style="display: flex; align-items: center; justify-content: space-between; padding: 4px 4px 0">
+    <div style="display: flex; align-items: center; gap: 10px">
+      <span style="width: 32px; height: 32px; border-radius: 9px; background: #0F3D33; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" viewBox="0 0 100 100" width="23" height="23" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path stroke="#F3F7F4" d="M39.62 11.37A40 40 0 0 1 60.38 11.37M89.97 48.48A40 40 0 0 1 85.35 68.72M76.11 80.3A40 40 0 0 1 57.41 89.31M42.59 89.31A40 40 0 0 1 23.89 80.3M14.65 68.72A40 40 0 0 1 10.03 48.48M13.33 34.03A40 40 0 0 1 26.27 17.8"></path><circle cx="81.27" cy="25.06" r="5.8" fill="#FFB224"></circle><path stroke="#F3F7F4" d="M34 51L46 63L67 39"></path></svg></span>
+      <span style="font-family: Figtree, Inter, sans-serif; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; color: #F2F5F8">Goal Tracker</span>
+    </div>
+
+    <a href="Settings.dc.html" aria-label="Settings" style="width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #8D97A5">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>
+    </a>
+  </header>
+
+  <div style="display: flex; flex-direction: column; gap: 4px; padding: 0 4px">
+      <p style="margin: 0; font-size: 13px; color: #8D97A5; font-weight: 500">Saturday, 2 January</p>
+      <h1 style="margin: 0; font-family: Figtree, Inter, sans-serif; font-size: 28px; line-height: 34px; font-weight: 700; letter-spacing: -0.02em">Your goals</h1>
+    </div>
+
+
+  <a href="CheckIn.dc.html" style="text-decoration: none; background: #E8ECF1; color: #0B0D10; border-radius: 16px; padding: 16px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+    <span style="display: flex; flex-direction: column; gap: 2px">
+      <span style="font-size: 16px; font-weight: 700">Answer today</span>
+      <span style="font-size: 13px; color: #3D4552">3 goals · about a minute</span>
+    </span>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg>
+  </a>
+
+  <sc-for list="{{goals}}" as="g" hint-placeholder-count="3">
+    <a href="Goal.dc.html" style="text-decoration: none; color: inherit; background: #14171C; border: 1px solid #222731; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px">
+        <h2 style="margin: 0; font-size: 17px; line-height: 22px; font-weight: 600; color: #F2F5F8">{{g.title}}</h2>
+        <span style="flex-shrink: 0; font-size: 12px; color: #8D97A5; padding-top: 3px">Day {{g.day}} of 91</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+        <span style="display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px 5px 8px; border-radius: 999px; background: {{g.tint}}; color: {{g.color}}; font-size: 13px; font-weight: 600">
+          <sc-if value="{{g.on}}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg></sc-if>
+          <sc-if value="{{g.slip}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 4l9 16H3z"></path></svg></sc-if>
+          <sc-if value="{{g.off}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></sc-if>
+          {{g.status}}
+        </span>
+        <span style="font-size: 13px; color: #8D97A5">for {{g.days}} days</span>
+      </div>
+      <div role="img" aria-label="{{g.dotsLabel}}" style="display: flex; justify-content: space-between">
+        <sc-for list="{{g.dots}}" as="d" hint-placeholder-count="14">
+          <span class="dot" aria-hidden="true">
+            <sc-if value="{{d.good}}" hint-placeholder-val="{{ true }}"><span style="width: 10px; height: 10px; border-radius: 50%; background: #4ADE80"></span></sc-if>
+            <sc-if value="{{d.bad}}" hint-placeholder-val="{{ false }}"><span style="width: 8px; height: 8px; background: #F59E6B; transform: rotate(45deg)"></span></sc-if>
+            <sc-if value="{{d.none}}" hint-placeholder-val="{{ false }}"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="#6B7483" stroke-width="1.8" stroke-linecap="round"></path></svg></sc-if>
+            <sc-if value="{{d.open}}" hint-placeholder-val="{{ false }}"><span style="width: 8px; height: 8px; border-radius: 50%; border: 2px solid #C9D1DB"></span></sc-if>
+            <sc-if value="{{d.skip}}" hint-placeholder-val="{{ false }}"><span style="width: 8px; height: 2px; background: #3A414C; border-radius: 1px"></span></sc-if>
+          </span>
+        </sc-for>
+      </div>
+      <sc-if value="{{g.wayBack}}" hint-placeholder-val="{{ false }}">
+        <p style="margin: 0; font-size: 13px; line-height: 18px; color: #B4BCC7">Two good days in a row move this up.</p>
+      </sc-if>
+    </a>
+  </sc-for>
+
+  <div style="display: flex; gap: 20px; padding: 4px 4px 0">
+    <a href="AddGoal.dc.html" style="font-size: 14px; font-weight: 500; min-height: 44px; display: flex; align-items: center; gap: 6px">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+      Add a goal
+    </a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const kinds = { g: 'good', b: 'bad', n: 'none', o: 'open', s: 'skip' };
+    const words = { g: 'good', b: 'not good', n: 'not answered', o: 'still open', s: 'not scheduled' };
+    const mk = (p) => p.split('').map((c) => ({ good: c === 'g', bad: c === 'b', none: c === 'n', open: c === 'o', skip: c === 's' }));
+    const label = (p) => 'Last 14 days: ' + p.split('').map((c) => words[c]).join(', ');
+    const styles = {
+      on: { status: 'On track', color: '#4ADE80', tint: 'rgba(74,222,128,0.12)' },
+      slip: { status: 'Slipping', color: '#FBBF24', tint: 'rgba(251,191,36,0.12)' },
+      off: { status: 'Off track', color: '#FB923C', tint: 'rgba(251,146,60,0.13)' }
+    };
+    const goal = (title, s, days, day, p) => ({
+      title, days, day, ...styles[s], on: s === 'on', slip: s === 'slip', off: s === 'off', wayBack: s !== 'on', dots: mk(p), dotsLabel: label(p)
+    });
+    return {
+      goals: [
+        goal('Read six books', 'on', 12, 24, 'ggbgggggggbggo'),
+        goal('Train 4 days a week', 'slip', 2, 24, 'gsgsgbsgsgsbbo'),
+        goal('Sleep before midnight', 'off', 4, 17, 'sssgbgbgnbbnbo')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { copy } from '../../../../src/copy';
+import { Button } from '../../../../src/ui/Button';
 
 /** Asks first, naming the goal. There is no way back, and no control that offers one (GOAL-08). */
 export function ArchiveButton({ id, title }: { id: string; title: string }) {
@@ -20,28 +21,18 @@ export function ArchiveButton({ id, title }: { id: string; title: string }) {
 
   if (!asking) {
     return (
-      <button
-        type="button"
-        onClick={() => setAsking(true)}
-        className="tap-target rounded border border-muted-text px-4"
-      >
-        {copy.goals.archive}
-      </button>
+      <Button variant="secondary" onClick={() => setAsking(true)}>
+        {copy.goalPage.archive}
+      </Button>
     );
   }
   return (
-    <div className="flex flex-col gap-3">
-      <p>{copy.goals.archiveConfirm(title)}</p>
-      <button type="button" onClick={archive} className="tap-target rounded bg-no-bg text-on-button">
-        {copy.goals.archiveYes}
-      </button>
-      <button
-        type="button"
-        onClick={() => setAsking(false)}
-        className="tap-target rounded border border-muted-text"
-      >
+    <div className="flex flex-col gap-3 rounded-2xl border border-card-border bg-card p-4">
+      <p className="text-[15px] leading-[22px]">{copy.goals.archiveConfirm(title)}</p>
+      <Button onClick={archive}>{copy.goals.archiveYes}</Button>
+      <Button variant="secondary" onClick={() => setAsking(false)}>
         {copy.goals.archiveNo}
-      </button>
+      </Button>
       {failure && <p role="status">{failure}</p>}
     </div>
   );

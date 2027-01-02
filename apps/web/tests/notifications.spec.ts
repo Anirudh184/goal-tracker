@@ -104,3 +104,31 @@ test('the check-in works fully with notifications blocked (QLT-08)', async ({ pa
   await tap(page, minimumFirst[1] as string, 'Yes');
   await expect(main(page)).toContainText('2 of 2 today. Still on track.');
 });
+
+test('settings shows the reminder card with the time, the last message, and how long this phone stays in (FR-012)', async ({
+  page,
+}) => {
+  await page.goto('/settings');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Settings');
+  await expect(page.getByRole('link', { name: 'Your goals' })).toHaveAttribute('href', '/');
+  // No phone yet: the card says so, and there is no last-message line.
+  await expect(main(page)).toContainText('No phone is connected yet.');
+  await expect(main(page)).not.toContainText('Last message arrived');
+
+  expect((await page.request.post('/api/push/subscriptions', { data: subscription })).status()).toBe(201);
+  await page.goto('/settings');
+  await expect(main(page)).toContainText('This phone gets reminders');
+  await expect(main(page)).toContainText('Every night at 11:00 PM');
+  await expect(main(page)).not.toContainText('Last message arrived');
+  await expect(page.getByRole('link', { name: 'Set up again' })).toHaveAttribute('href', '/setup');
+
+  // 2026-12-17 17:30 UTC is 11:00 PM in Asia/Kolkata, the day before START.
+  await database.rows("UPDATE push_subscriptions SET last_success_at = '2026-12-17T17:30:00Z'");
+  await page.goto('/settings');
+  await expect(main(page)).toContainText('Last message arrived yesterday at 11:00 PM.');
+
+  // Signed in on 18 December 2026, so the cookie runs out 90 days later, on 18 March.
+  await expect(main(page)).toContainText('Signed in until 18 March');
+  await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Send test message' })).toBeVisible();
+});

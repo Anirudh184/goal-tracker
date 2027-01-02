@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { copy } from '../copy';
+import { Button } from './Button';
 
 /** Sends the test message and says what happened (NTF-05, NTF-06). */
 export function TestMessageButton() {
@@ -23,10 +24,10 @@ export function TestMessageButton() {
 
   return (
     <>
-      <button type="button" onClick={send} className="tap-target rounded bg-yes-bg px-4 py-2 font-semibold text-on-button">
+      <Button onClick={send} className="!min-h-12 !h-12 !rounded-xl !text-[15px] !font-semibold">
         {copy.sendTestMessage}
-      </button>
-      <p role="status" className="mt-2">
+      </Button>
+      <p role="status" className="col-span-2 text-[13px] leading-[19px] text-secondary-text empty:hidden">
         {message}
       </p>
     </>
