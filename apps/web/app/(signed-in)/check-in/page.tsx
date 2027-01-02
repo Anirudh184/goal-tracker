@@ -2,16 +2,25 @@ import { addDays, isCalendarDate, isOpen, todayInZone } from '@goal-tracker/core
 import { closeDueDays, getCheckInState, getOwner, markOpened } from '@goal-tracker/db';
 import { now } from '@goal-tracker/db/clock';
 import { headers } from 'next/headers';
+import Link from 'next/link';
 import { requireSession } from '../../../src/auth/guard';
-import { dayMonth, resultLine } from '../../../src/checkin/resultLine';
+import { dayMonth } from '../../../src/checkin/resultLine';
 import { dayView } from '../../../src/checkin/view';
 import { copy } from '../../../src/copy';
 import { getDb } from '../../../src/db';
+import { timeText } from '../../../src/format';
+import { CheckInSummary } from './CheckInSummary';
 import { GoalScreen } from './GoalScreen';
 
 const href = (date: string, goal?: string) =>
   `/check-in?date=${date}${goal ? `&goal=${goal}` : ''}`;
-const quietLink = 'tap-target inline-flex items-center text-link underline';
+const quietLink = 'tap-target flex items-center justify-center text-sm text-muted-text';
+
+function weekday(date: string): string {
+  return new Intl.DateTimeFormat('en-GB', { weekday: 'long', timeZone: 'UTC' }).format(
+    new Date(`${date}T00:00:00Z`),
+  );
+}
 
 export default async function CheckInPage({
   searchParams,
@@ -46,14 +55,34 @@ export default async function CheckInPage({
     open(yesterday) &&
     (await getCheckInState(db, yesterday, moment)).goals.length > 0;
 
+  const words = copy.checkInScreen;
+  const when = date === today ? words.today(weekday(date)) : words.yesterday(dayMonth(date));
+  const footer = (
+    <>
+      {offerYesterday && (
+        <Link href={href(yesterday)} className={quietLink}>
+          {words.answerYesterday}
+        </Link>
+      )}
+      {date !== today && (
+        <Link href="/check-in" className={quietLink}>
+          {words.backToToday}
+        </Link>
+      )}
+    </>
+  );
+
   return (
     <main className="mx-auto max-w-xl p-4 break-words">
       {closed && <p role="status">{copy.checkIn.closed}</p>}
-      <p className="text-muted-text">
-        {date === today ? copy.checkIn.today : copy.checkIn.yesterday(dayMonth(date))}
-      </p>
 
-      {state.goals.length === 0 && <p className="mt-4">{copy.nothingToAnswer}</p>}
+      {state.goals.length === 0 && (
+        <div className="flex flex-col gap-2 pt-10">
+          <p className="text-[13px] font-medium text-muted-text">{when}</p>
+          <h1 className="text-[26px] leading-8 font-bold tracking-tight">{copy.nothingToAnswer}</h1>
+          <div className="mt-4">{footer}</div>
+        </div>
+      )}
 
       {goal && (
         <GoalScreen
@@ -62,40 +91,36 @@ export default async function CheckInPage({
           title={goal.title}
           date={date}
           today={today}
+          when={when}
+          position={state.goals.findIndex((g) => g.id === goal.id) + 1}
+          total={state.goals.length}
           questions={goal.questions}
           initialAnswers={goal.answers}
           initialView={goal.result && dayView(goal.result)}
           nextHref={next ? href(date, next.id) : href(date)}
-          nextLabel={next ? copy.checkIn.nextGoal : copy.checkIn.done}
+          nextLabel={next ? words.nextGoal : words.done}
+          footer={footer}
         />
       )}
 
-      {!goal &&
-        state.goals.map((g) => {
-          const view = dayView(g.result!);
-          return (
-            <section key={g.id} className="mt-4">
-              <h2 className="text-lg font-semibold">{g.title}</h2>
-              <p>{resultLine({ ...view, ...view.score, date, today })}</p>
-              <a href={href(date, g.id)} className={quietLink}>
-                {copy.checkIn.changeAnswers}
-              </a>
-            </section>
-          );
-        })}
-
-      <p className="mt-6">
-        {offerYesterday && (
-          <a href={href(yesterday)} className={quietLink}>
-            {copy.checkIn.answerYesterday}
-          </a>
-        )}
-        {date !== today && (
-          <a href="/check-in" className={quietLink}>
-            {copy.checkIn.backToToday}
-          </a>
-        )}
-      </p>
+      {!goal && state.goals.length > 0 && (
+        <CheckInSummary
+          heading={date === today ? words.answeredToday : words.answeredYesterday}
+          note={(date === today ? words.changeUntilTomorrow : words.changeUntilToday)(
+            timeText(owner.eveningTime, { short: true }),
+          )}
+          goals={state.goals.map((g) => {
+            const view = dayView(g.result!);
+            return {
+              id: g.id,
+              title: g.title,
+              input: { ...view, ...view.score, date, today },
+              changeHref: href(date, g.id),
+            };
+          })}
+          footer={date !== today ? footer : undefined}
+        />
+      )}
     </main>
   );
 }
