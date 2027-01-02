@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Goal page</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Figtree:wght@700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0D10}
+a{color:#C9D1DB}a:hover{color:#FFFFFF}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1140px; box-sizing: border-box; background: #0B0D10; color: #E8ECF1; font-family: Inter, system-ui, sans-serif; padding: 12px 16px 28px; display: flex; flex-direction: column; gap: 20px">
+  <a href="Main.dc.html" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 500; color: #8D97A5; text-decoration: none; margin-left: -4px">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+    Your goals
+  </a>
+
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <h1 style="margin: 0; font-family: Figtree, Inter, sans-serif; font-size: 28px; line-height: 34px; font-weight: 700; letter-spacing: -0.02em">Read six books</h1>
+    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+      <span style="display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px 5px 8px; border-radius: 999px; background: rgba(74,222,128,0.12); color: #4ADE80; font-size: 13px; font-weight: 600">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg>
+        On track
+      </span>
+      <span style="font-size: 13px; color: #8D97A5">for 12 days</span>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <div style="display: flex; justify-content: space-between; font-size: 13px; color: #8D97A5">
+      <span>Day 24 of 91</span><span>Ends 18 March</span>
+    </div>
+    <div style="height: 4px; border-radius: 2px; background: #222731; overflow: hidden" aria-hidden="true">
+      <div style="width: 26%; height: 100%; background: #6B7483"></div>
+    </div>
+  </div>
+
+  <section style="background: #14171C; border: 1px solid #222731; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #8D97A5">Why</h2>
+      <p style="margin: 0; font-size: 15px; line-height: 22px; color: #E8ECF1">I want evenings that leave me sharper, not tired.</p>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #8D97A5">Who I am</h2>
+      <p style="margin: 0; font-size: 15px; line-height: 22px; color: #E8ECF1">I am someone who reads every day.</p>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #8D97A5">If things get in the way</h2>
+      <p style="margin: 0; font-size: 15px; line-height: 22px; color: #E8ECF1">If I get home late, I read one page in bed.</p>
+    </div>
+  </section>
+
+  <section style="display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: baseline; justify-content: space-between">
+      <h2 style="margin: 0; font-size: 17px; font-weight: 600">Last 4 weeks</h2>
+      <span style="font-size: 13px; color: #8D97A5">21 of 24 good</span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px">
+      <sc-for list="{{weekdays}}" as="w" hint-placeholder-count="7">
+        <span style="text-align: center; font-size: 11px; font-weight: 500; color: #8D97A5">{{w}}</span>
+      </sc-for>
+      <sc-for list="{{cells}}" as="c" hint-placeholder-count="28">
+        <span role="img" aria-label="{{c.label}}" style="aspect-ratio: 1 / 1; border-radius: 8px; background: {{c.bg}}; border: {{c.border}}; display: flex; align-items: center; justify-content: center">
+          <sc-if value="{{c.good}}" hint-placeholder-val="{{ true }}"><span style="width: 10px; height: 10px; border-radius: 50%; background: #4ADE80"></span></sc-if>
+          <sc-if value="{{c.bad}}" hint-placeholder-val="{{ false }}"><span style="width: 8px; height: 8px; background: #F59E6B; transform: rotate(45deg)"></span></sc-if>
+          <sc-if value="{{c.none}}" hint-placeholder-val="{{ false }}"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="#6B7483" stroke-width="1.8" stroke-linecap="round"></path></svg></sc-if>
+          <sc-if value="{{c.open}}" hint-placeholder-val="{{ false }}"><span style="width: 8px; height: 8px; border-radius: 50%; border: 2px solid #C9D1DB"></span></sc-if>
+        </span>
+      </sc-for>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: #8D97A5">
+      <span style="display: flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #4ADE80"></span>Good</span>
+      <span style="display: flex; align-items: center; gap: 6px"><span style="width: 7px; height: 7px; background: #F59E6B; transform: rotate(45deg)"></span>Not good</span>
+      <span style="display: flex; align-items: center; gap: 6px"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="#6B7483" stroke-width="1.8" stroke-linecap="round"></path></svg>Not answered</span>
+      <span style="display: flex; align-items: center; gap: 6px"><span style="width: 6px; height: 6px; border-radius: 50%; border: 2px solid #C9D1DB"></span>Open</span>
+    </div>
+  </section>
+
+  <section style="display: flex; flex-direction: column; gap: 10px">
+    <h2 style="margin: 0; font-size: 17px; font-weight: 600">Nightly questions</h2>
+    <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; border: 1px solid #222731; border-radius: 16px; background: #14171C">
+      <li style="padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; border-bottom: 1px solid #222731">
+        <span style="font-size: 15px; line-height: 21px">Did you read at least one page?</span>
+        <span style="align-self: flex-start; font-size: 12px; font-weight: 600; color: #C9D1DB; border: 1px solid #3A414C; border-radius: 999px; padding: 2px 8px">Minimum</span>
+      </li>
+      <li style="padding: 14px 16px; font-size: 15px; line-height: 21px; border-bottom: 1px solid #222731">Did you read 20 pages?</li>
+      <li style="padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; border-bottom: 1px solid #222731">
+        <span style="font-size: 15px; line-height: 21px">Did you scroll your phone in bed?</span>
+        <span style="font-size: 12px; color: #8D97A5">Good answer: No</span>
+      </li>
+      <li style="padding: 14px 16px; display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 15px; line-height: 21px">Did you pick tomorrow’s reading time?</span>
+        <span style="font-size: 12px; color: #8D97A5">Mon, Wed, Fri</span>
+      </li>
+    </ol>
+  </section>
+
+  <button type="button" style="margin-top: 4px; height: 48px; border-radius: 12px; border: 1px solid #3A414C; background: transparent; color: #E8ECF1; font-size: 15px; font-weight: 600">Archive goal</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1140}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const pattern = 'ggggggg' + 'gbggggg' + 'ggnggbg' + 'gggoooo';
+    const words = { g: 'good', b: 'not good', n: 'not answered', o: 'still open' };
+    const cells = pattern.split('').map((k, i) => ({
+      good: k === 'g' && i < 24, bad: k === 'b', none: k === 'n', open: k === 'o' && i === 24,
+      bg: i > 24 ? 'transparent' : '#14171C',
+      border: i > 24 ? '1px dashed #222731' : '1px solid #222731',
+      label: i > 24 ? 'Later this week' : 'Day ' + (i + 1) + ': ' + words[k]
+    }));
+    return { weekdays: ['M', 'T', 'W', 'T', 'F', 'S', 'S'], cells };
+  }
+}
+</script>
+</body>
+</html>

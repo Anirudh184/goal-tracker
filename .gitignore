@@ -14,3 +14,4 @@ test-results/
 .idea/
 .vscode/
 .test-logs/
+specs/002-screen-designs/screens/
