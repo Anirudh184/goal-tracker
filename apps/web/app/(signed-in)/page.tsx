@@ -6,6 +6,7 @@ import { copy } from '../../src/copy';
 import { loadDashboard } from '../../src/dashboard/loadDashboard';
 import { getDb } from '../../src/db';
 import { GoalRow } from '../../src/ui/GoalRow';
+import { Logo } from '../../src/ui/Logo';
 
 const quietLink = 'tap-target inline-flex items-center text-link underline';
 
@@ -16,6 +17,9 @@ export default async function DashboardPage() {
 
   return (
     <main className="mx-auto max-w-xl p-4 break-words">
+      <div className="mb-4">
+        <Logo />
+      </div>
       {banner && (
         <a
           href="/check-in"

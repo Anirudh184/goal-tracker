@@ -68,8 +68,8 @@ export function GoalForm() {
     setBusy(true);
     const response = await send('/api/goals', { text, source, confirmDuplicate: anyway });
     if (response?.status === 201) {
-      const { id } = (await response.json()) as { id: string };
-      return window.location.assign(`/goals/${id}`);
+      // Back to the list, where the new goal now shows.
+      return window.location.assign('/');
     }
     // Something changed since the preview, such as the date or another goal. Show it again.
     if (response?.status === 422 || response?.status === 409) await check();

@@ -79,7 +79,7 @@ test('the test request says there is no phone when none is connected (NTF-06)', 
 
 test('the service worker, manifest and icons need no sign-in and carry no data (NTF-05)', async ({ playwright, baseURL }) => {
   const anonymous = await playwright.request.newContext({ baseURL });
-  for (const path of ['/sw.js', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png']) {
+  for (const path of ['/sw.js', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/badge-96.png', '/icons/apple-touch-icon.png', '/icons/icon.svg']) {
     expect((await anonymous.get(path)).status(), path).toBe(200);
   }
   const manifest = await (await anonymous.get('/manifest.webmanifest')).json();

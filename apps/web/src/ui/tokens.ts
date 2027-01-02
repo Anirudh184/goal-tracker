@@ -19,6 +19,7 @@ export const colorPairs: readonly ColorPair[] = [
   { name: 'off track', text: '#7f1d1d', background: '#fee2e2' },
   { name: 'yes button', text: '#ffffff', background: '#166534' },
   { name: 'no button', text: '#ffffff', background: '#374151' },
+  { name: 'logo name', text: '#0f3d33', background: '#ffffff' },
 ];
 
 function channel(value: number): number {

@@ -5,7 +5,8 @@ import { at, connect, PASSWORD, signIn, START } from './support/app';
 const NIGHT = new Date('2026-12-18T18:00:00Z');
 const address = '10.1.0.1';
 
-const SAVED = /\/goals\/[0-9a-f-]{36}$/;
+const SAVED = '/';
+const GOAL_PAGE = /\/goals\/[0-9a-f-]{36}$/;
 
 const database = connect();
 test.beforeAll(() => database.setPassword(PASSWORD));
@@ -35,6 +36,11 @@ async function add(page: Page, text: string) {
   await preview(page, text);
   await save(page).click();
   await expect(page).toHaveURL(SAVED);
+}
+
+async function openGoal(page: Page, title: string) {
+  await page.getByRole('link', { name: title, exact: true }).click();
+  await expect(page).toHaveURL(GOAL_PAGE);
 }
 
 test('a preview shows every default and the minimum question, then saves', async ({ page }) => {
@@ -119,6 +125,7 @@ test('the fifth and sixth goals warn about focus and are still added (GOAL-07)',
 
 test('archive asks first, keeps history and offers no way back (GOAL-08)', async ({ page }) => {
   await add(page, goalJson());
+  await openGoal(page, 'Read six books');
   await page.getByRole('button', { name: 'Archive' }).click();
   await expect(shown(page)).toContainText('Archive "Read six books"?');
   await page.getByRole('button', { name: 'Keep it' }).click();

@@ -5,6 +5,7 @@
  */
 export const copy = {
   appName: 'Goal tracker',
+  loading: 'Loading…',
   noPasswordSet: 'No password set',
   password: 'Password',
   signIn: 'Sign in',

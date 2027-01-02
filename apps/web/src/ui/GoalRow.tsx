@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { dayMonth } from '../checkin/resultLine';
 import { copy } from '../copy';
 import type { DashboardRow } from '../dashboard/row';
@@ -9,9 +10,9 @@ export function GoalRow({ row }: { row: DashboardRow }) {
   return (
     <article className="rounded border border-muted-text/30 p-4">
       <h2 className="text-lg font-semibold">
-        <a href={`/goals/${row.id}`} className="tap-target inline-flex items-center underline">
+        <Link href={`/goals/${row.id}`} className="tap-target inline-flex items-center underline">
           {row.title}
-        </a>
+        </Link>
       </h2>
       <StatusBadge status={row.status} daysInStatus={row.daysInStatus} />
       {row.wayBack && <p className="mt-2">{copy.wayBack}</p>}
