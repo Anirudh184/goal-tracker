@@ -131,9 +131,9 @@ export const copy = {
   daysInStatus: (days: number) => `for ${days} ${days === 1 ? 'day' : 'days'}`,
   lastDays: 'Last 14 days',
   dashboard: {
-    banner: "Today's check-in is waiting",
     emptyTitle: 'No goals yet',
     emptyHow: 'Plan a goal in a chat with Claude, then paste the JSON it gives you.',
+    cardOpen: (title: string) => `Open ${title}`,
     addFirst: 'Add your first goal',
     addGoal: 'Add a goal',
     settings: 'Settings',

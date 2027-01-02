@@ -90,14 +90,14 @@ description: "Task list for the screen designs"
 
 ### Tests for User Story 2 (write first, MUST fail)
 
-- [ ] T025 [US2] Update `apps/web/tests/dashboard.spec.ts`: the header with the mark, name and a settings button named "Settings"; the date heading and "Your goals"; the banner "Answer today" with "3 goals · about a minute" and its count changing as goals are answered; banner hidden when nothing is due; cards as articles with title link, "Day N of M", badge, "for N days", dots, way-back line; "Add a goal"; the empty state; not started, new and finished goals [FR-008, DSH-01 to DSH-08]
+- [X] T025 [US2] Update `apps/web/tests/dashboard.spec.ts`: the header with the mark, name and a settings button named "Settings"; the date heading and "Your goals"; the banner "Answer today" with "3 goals · about a minute" and its count changing as goals are answered; banner hidden when nothing is due; cards as articles with title link, "Day N of M", badge, "for N days", dots, way-back line; "Add a goal"; the empty state; not started, new and finished goals [FR-008, DSH-01 to DSH-08]
 
 ### Implementation for User Story 2
 
-- [ ] T026 [US2] In `apps/web/src/dashboard/loadDashboard.ts` return the number of goals due today with unanswered questions and the number of unanswered questions, next to `banner`, and keep the rest as is. Add a case to `apps/web/src/dashboard/row.test.ts` only if it holds row logic; the counts are covered by T025 [FR-008, DSH-05]
-- [ ] T027 [P] [US2] Create `apps/web/src/ui/AnswerBanner.tsx` (light card with "Answer today", `bannerText` and an arrow) and restyle `apps/web/src/ui/GoalRow.tsx` to the card in `design/Main.dc.html`, keeping the title as a client link and the article role [FR-008, FR-009, DSH-02 to DSH-06, DSH-08]
-- [ ] T028 [US2] Restyle `apps/web/app/(signed-in)/page.tsx`: header (logo tile, name, settings icon button), `dateHeading`, "Your goals", the banner, the cards, the empty state and the "Add a goal" link, all inside `main` so the accessibility spec sees them [FR-008, DSH-07]
-- [ ] T029 [US2] Run `pnpm --filter @goal-tracker/web exec playwright test tests/dashboard.spec.ts tests/a11y.spec.ts` and `pnpm test`, and fix until green
+- [X] T026 [US2] In `apps/web/src/dashboard/loadDashboard.ts` return the number of goals due today with unanswered questions and the number of unanswered questions, next to `banner`, and keep the rest as is. Add a case to `apps/web/src/dashboard/row.test.ts` only if it holds row logic; the counts are covered by T025 [FR-008, DSH-05]
+- [X] T027 [P] [US2] Create `apps/web/src/ui/AnswerBanner.tsx` (light card with "Answer today", `bannerText` and an arrow) and restyle `apps/web/src/ui/GoalRow.tsx` to the card in `design/Main.dc.html`, keeping the title as a client link and the article role [FR-008, FR-009, DSH-02 to DSH-06, DSH-08]
+- [X] T028 [US2] Restyle `apps/web/app/(signed-in)/page.tsx`: header (logo tile, name, settings icon button), `dateHeading`, "Your goals", the banner, the cards, the empty state and the "Add a goal" link, all inside `main` so the accessibility spec sees them [FR-008, DSH-07]
+- [X] T029 [US2] Run `pnpm --filter @goal-tracker/web exec playwright test tests/dashboard.spec.ts tests/a11y.spec.ts` and `pnpm test`, and fix until green
 
 **Checkpoint**: User Stories 1 and 2 both work. The two daily screens are done.
 
